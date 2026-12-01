@@ -30,13 +30,3 @@ overrides:
   'workbox-build>glob': '^14.0.2' # workbox-build asks glob 11 — GHSA-3g3m-2fjr-6pw4
   'nanoid@<3.3.18': '^3.3.18' # vite > postcss (asks ^3.3.16) — GHSA-2v37-7h3g-55p8
   'source-map-js@<1.2.2': '^1.2.2' # vite > postcss, jsdom > css-tree (ask ^1) — GHSA-68fv-2mgg-jv7q
-
-# Two advisories with no override that closes them, both only inside workbox-build,
-# which runs at build time over this repo's own dist/ and never ships or sees a
-# visitor's input. deepmerge has no patched release at all. minimatch arrives at 5.x
-# through @trickfilm400/rollup-plugin-off-main-thread > ejs > jake > filelist, whose
-# range stops below the fixed 11.0.1, and the patterns it expands are the build's own.
-auditConfig:
-  ignoreGhsas:
-    - GHSA-gcqx-w48m-w2h4 # deepmerge, via @rollup/plugin-node-resolve
-    - GHSA-g3hv-75wg-m249 # minimatch 5, via ejs > jake > filelist
