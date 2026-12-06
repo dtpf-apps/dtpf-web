@@ -4,7 +4,7 @@
 
 ## Project Overview
 
-Personal portfolio website (dtpf.es). Built with React 19, TypeScript 7, Tailwind CSS v4, Framer Motion 14, Lucide icons, and Vite 8. Package manager: **pnpm**. Requires **Node.js 24+** (`.nvmrc`).
+Personal portfolio website (dtpf.es). Built with React 19, TypeScript 7, Tailwind CSS v4, Framer Motion 15, Lucide icons, and Vite 8. Package manager: **pnpm**. Requires **Node.js 24+** (`.nvmrc`).
 
 Dark mode by default, light via `.light` class on `<html>`. i18n from the URL: `/` is Spanish (canonical), `/en/...` is English (i18next + react-i18next).
 
