@@ -2,16 +2,10 @@ import { Component, Suspense, type ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import lazyWithRetry from '../../src/utils/lazyWithRetry';
 import { trackEvent } from '../../src/utils/analytics';
-import { reportError } from '../../src/utils/errorTracking';
 
 vi.mock('../../src/utils/analytics', () => ({
   trackEvent: vi.fn(),
   initAnalytics: vi.fn(),
-}));
-
-vi.mock('../../src/utils/errorTracking', () => ({
-  reportError: vi.fn(),
-  initErrorTracking: vi.fn(),
 }));
 
 const CHUNK_ERROR = 'Failed to fetch dynamically imported module: /assets/Home-abc123.js';
@@ -72,7 +66,7 @@ describe('lazyWithRetry', () => {
     });
   });
 
-  it('reloads once on a stale chunk, without an error report, and keeps the page waiting meanwhile', async () => {
+  it('reloads once on a stale chunk and keeps the page waiting meanwhile', async () => {
     renderLazy(() => Promise.reject(new Error(CHUNK_ERROR)));
 
     await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
@@ -82,8 +76,7 @@ describe('lazyWithRetry', () => {
       retry: 'first',
       path: '/projects',
     });
-    // The reload recovers it: an error report here would page for a page that healed itself.
-    expect(reportError).not.toHaveBeenCalled();
+    // Still pending: nothing is thrown, so no boundary reports a page that is about to heal itself.
     expect(screen.getByText('loading')).toBeInTheDocument();
   });
 
@@ -96,7 +89,6 @@ describe('lazyWithRetry', () => {
     // Kept, so a reload from the boundary's button that fails again does not start a loop.
     expect(sessionStorage.getItem('chunk-retry')).not.toBeNull();
     expect(trackEvent).toHaveBeenCalledWith('error:chunk-load', expect.objectContaining({ retry: 'second' }));
-    expect(reportError).toHaveBeenCalledWith(expect.any(Error), 'unhandled-error');
   });
 
   it.each([
@@ -119,7 +111,6 @@ describe('lazyWithRetry', () => {
       'error:chunk-load',
       expect.objectContaining({ retry: 'no-storage' })
     );
-    expect(reportError).toHaveBeenCalledWith(expect.any(Error), 'unhandled-error');
   });
 
   it.each([
@@ -131,7 +122,6 @@ describe('lazyWithRetry', () => {
     renderLazy(() => Promise.reject(new Error(CHUNK_ERROR)));
 
     await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
-    expect(reportError).not.toHaveBeenCalled();
   });
 
   it('passes any other error straight to the boundary, without reloading or tracking', async () => {
@@ -211,7 +201,6 @@ describe('lazyWithRetry: a chunk that loads', () => {
 
     expect(await screen.findByText(`caught: ${CHUNK_ERROR}`)).toBeInTheDocument();
     expect(reload).not.toHaveBeenCalled();
-    expect(reportError).toHaveBeenCalledWith(expect.any(Error), 'unhandled-error');
   });
 
   it('still renders where sessionStorage throws', async () => {

@@ -305,6 +305,9 @@ export const en = {
   // Error boundary
   error_boundary_title: 'Something went wrong',
   error_boundary_description: 'An unexpected error occurred. Please try again.',
+  error_boundary_chunk_title: 'The page could not be loaded',
+  error_boundary_chunk_description:
+    'Part of the site is missing. Check your connection and press reload to try again.',
   error_boundary_reload: 'Reload',
 
   // Metric labels

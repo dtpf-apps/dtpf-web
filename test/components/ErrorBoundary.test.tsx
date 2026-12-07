@@ -70,13 +70,42 @@ describe('ErrorBoundary', () => {
     expect(screen.getByText('An unexpected error occurred. Please try again.')).toBeInTheDocument();
   });
 
-  it('offers Reload for a chunk that still fails after the automatic retry', () => {
+  it('says a part of the site is missing, and offers Reload, for a chunk that still fails after the automatic retry', () => {
     render(
       <ErrorBoundary>
         <ThrowChunkError />
       </ErrorBoundary>
     );
+    expect(screen.getByRole('heading', { name: 'The page could not be loaded' })).toBeInTheDocument();
+    expect(
+      screen.getByText('Part of the site is missing. Check your connection and press reload to try again.')
+    ).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Reload' })).toBeInTheDocument();
+  });
+
+  // lazyWithRetry throws the chunk error without reporting it: whichever half catches it is the
+  // one reporter, so a failure the reload did not recover reaches the API once, not twice.
+  it('reports a page chunk that never arrived once, from the router half', () => {
+    const router = createMemoryRouter([
+      {
+        element: <Outlet />,
+        errorElement: <RouteErrorFallback />,
+        children: [{ path: '/', element: <ThrowChunkError /> }],
+      },
+    ]);
+    render(
+      <ErrorBoundary>
+        <RouterProvider router={router} />
+      </ErrorBoundary>
+    );
+    expect(screen.getByRole('heading', { name: 'The page could not be loaded' })).toBeInTheDocument();
+    expect(reportError).toHaveBeenCalledTimes(1);
+    expect(reportError).toHaveBeenCalledWith(
+      expect.objectContaining({
+        message: expect.stringContaining('Failed to fetch dynamically imported module'),
+      }),
+      'error-boundary'
+    );
   });
 
   it('calls trackEvent on error', async () => {

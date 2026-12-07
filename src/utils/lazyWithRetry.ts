@@ -1,6 +1,5 @@
 import { lazy, type ComponentType } from 'react';
 import { trackEvent } from 'utils/analytics';
-import { reportError } from 'utils/errorTracking';
 import { isChunkError } from 'utils/chunkError';
 
 const RETRY_KEY = 'chunk-retry';
@@ -78,9 +77,9 @@ export default function lazyWithRetry(importFn: () => Promise<{ default: Compone
           return new Promise(() => {});
         }
 
-        // The reload did not fix it, or could not be attempted: the visitor is left with the
-        // boundary. The marker stays, so nothing reloads by itself again inside the window.
-        reportError(error, 'unhandled-error');
+        // The reload did not fix it, or could not be attempted: the error goes to the boundary
+        // that catches it, which reports it once and offers the reload as a button. The marker
+        // stays, so nothing reloads by itself again inside the window.
         throw error;
       }
     )

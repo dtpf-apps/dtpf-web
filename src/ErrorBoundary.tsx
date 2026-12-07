@@ -1,6 +1,7 @@
 import { Component, useEffect, type ReactNode } from 'react';
 import { useRouteError } from 'react-router';
 import { trackEvent } from 'utils/analytics';
+import { isChunkError } from 'utils/chunkError';
 import { reportError } from 'utils/errorTracking';
 import i18n from 'utils/i18n';
 
@@ -15,12 +16,17 @@ function reportCrash(error: Error) {
 // Rendered outside the router and the theme provider, so it reads i18n directly and styles
 // itself with the theme tokens, which live on <html> whatever crashed. A chunk that failed to
 // load lands here only after lazyWithRetry's one automatic reload, so the way out is the same
-// for every error: reload.
-function ErrorFallback() {
+// for every error, reload, and only the copy says which of the two happened.
+function ErrorFallback({ error }: { error: unknown }) {
+  const chunk = error instanceof Error && isChunkError(error);
   return (
-    <div className="grid min-h-screen place-content-center px-6 text-center">
-      <h1 className="mb-2 font-heading text-xl font-bold">{i18n.t('error_boundary_title')}</h1>
-      <p className="mb-6 text-text-secondary">{i18n.t('error_boundary_description')}</p>
+    <div role="alert" className="grid min-h-screen place-content-center px-6 text-center">
+      <h1 className="mb-2 font-heading text-xl font-bold">
+        {i18n.t(chunk ? 'error_boundary_chunk_title' : 'error_boundary_title')}
+      </h1>
+      <p className="mb-6 text-text-secondary">
+        {i18n.t(chunk ? 'error_boundary_chunk_description' : 'error_boundary_description')}
+      </p>
       <button
         type="button"
         onClick={() => window.location.reload()}
@@ -41,7 +47,7 @@ export function RouteErrorFallback() {
     reportCrash(routeError instanceof Error ? routeError : new Error(String(routeError)));
   }, [routeError]);
 
-  return <ErrorFallback />;
+  return <ErrorFallback error={routeError} />;
 }
 
 interface Props {
@@ -50,13 +56,14 @@ interface Props {
 
 interface State {
   hasError: boolean;
+  error: unknown;
 }
 
 export default class ErrorBoundary extends Component<Props, State> {
-  state: State = { hasError: false };
+  state: State = { hasError: false, error: null };
 
-  static getDerivedStateFromError(): State {
-    return { hasError: true };
+  static getDerivedStateFromError(error: unknown): State {
+    return { hasError: true, error };
   }
 
   // React already logs the error to the console; this only sends it to the API and Umami.
@@ -65,6 +72,6 @@ export default class ErrorBoundary extends Component<Props, State> {
   }
 
   render() {
-    return this.state.hasError ? <ErrorFallback /> : this.props.children;
+    return this.state.hasError ? <ErrorFallback error={this.state.error} /> : this.props.children;
   }
 }

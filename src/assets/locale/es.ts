@@ -312,6 +312,9 @@ export const es = {
   // Error boundary
   error_boundary_title: 'Algo salió mal',
   error_boundary_description: 'Ha ocurrido un error inesperado. Por favor, inténtalo de nuevo.',
+  error_boundary_chunk_title: 'No se ha podido cargar la página',
+  error_boundary_chunk_description:
+    'Falta una parte de la web. Comprueba tu conexión y pulsa recargar para volver a intentarlo.',
   error_boundary_reload: 'Recargar',
 
   // Metric labels
