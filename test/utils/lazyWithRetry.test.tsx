@@ -1,6 +1,6 @@
 import { Component, Suspense, type ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
-import lazyWithRetry, { checkChunkRecovery } from '../../src/utils/lazyWithRetry';
+import lazyWithRetry from '../../src/utils/lazyWithRetry';
 import { trackEvent } from '../../src/utils/analytics';
 import { reportError } from '../../src/utils/errorTracking';
 
@@ -72,28 +72,31 @@ describe('lazyWithRetry', () => {
     });
   });
 
-  it('reloads once on a stale chunk, reporting it, and keeps the page waiting meanwhile', async () => {
+  it('reloads once on a stale chunk, without an error report, and keeps the page waiting meanwhile', async () => {
     renderLazy(() => Promise.reject(new Error(CHUNK_ERROR)));
 
     await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
-    expect(sessionStorage.getItem('chunk-retry')).toBe('1');
+    expect(sessionStorage.getItem('chunk-retry')).toMatch(/^\d{13}$/);
     expect(trackEvent).toHaveBeenCalledWith('error:chunk-load', {
       message: CHUNK_ERROR.slice(0, 100),
       retry: 'first',
       path: '/projects',
     });
-    expect(reportError).toHaveBeenCalledWith(expect.any(Error), 'unhandled-error');
+    // The reload recovers it: an error report here would page for a page that healed itself.
+    expect(reportError).not.toHaveBeenCalled();
     expect(screen.getByText('loading')).toBeInTheDocument();
   });
 
-  it('gives up after the reload, clearing the flag and handing the error to the boundary', async () => {
-    sessionStorage.setItem('chunk-retry', '1');
+  it('gives up after the reload, handing the error to the boundary and keeping the marker', async () => {
+    sessionStorage.setItem('chunk-retry', String(Date.now()));
     renderLazy(() => Promise.reject(new Error(CHUNK_ERROR)));
 
     expect(await screen.findByText(`caught: ${CHUNK_ERROR}`)).toBeInTheDocument();
     expect(reload).not.toHaveBeenCalled();
-    expect(sessionStorage.getItem('chunk-retry')).toBeNull();
+    // Kept, so a reload from the boundary's button that fails again does not start a loop.
+    expect(sessionStorage.getItem('chunk-retry')).not.toBeNull();
     expect(trackEvent).toHaveBeenCalledWith('error:chunk-load', expect.objectContaining({ retry: 'second' }));
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), 'unhandled-error');
   });
 
   it.each([
@@ -116,6 +119,19 @@ describe('lazyWithRetry', () => {
       'error:chunk-load',
       expect.objectContaining({ retry: 'no-storage' })
     );
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), 'unhandled-error');
+  });
+
+  it.each([
+    ['older than the window', () => String(Date.now() - 61_000)],
+    ['written by an earlier build', () => '1'],
+    ['unreadable', () => 'not-a-date'],
+  ])('grants one reload again when the marker is %s', async (_name, marker) => {
+    sessionStorage.setItem('chunk-retry', marker());
+    renderLazy(() => Promise.reject(new Error(CHUNK_ERROR)));
+
+    await vi.waitFor(() => expect(reload).toHaveBeenCalledTimes(1));
+    expect(reportError).not.toHaveBeenCalled();
   });
 
   it('passes any other error straight to the boundary, without reloading or tracking', async () => {
@@ -127,35 +143,81 @@ describe('lazyWithRetry', () => {
   });
 });
 
-describe('checkChunkRecovery', () => {
+describe('lazyWithRetry: a chunk that loads', () => {
+  const originalLocation = window.location;
+  const reload = vi.fn();
+  const Loaded = { default: () => <p>page</p> };
+
+  function renderLoaded() {
+    const Page = lazyWithRetry(() => Promise.resolve(Loaded));
+    const view = render(
+      <Catch>
+        <Suspense fallback={<p>loading</p>}>
+          <Page />
+        </Suspense>
+      </Catch>
+    );
+    return view;
+  }
+
   beforeEach(() => {
     sessionStorage.clear();
     vi.clearAllMocks();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    Object.defineProperty(window, 'location', {
+      value: { ...originalLocation, pathname: '/projects', reload },
+      writable: true,
+      configurable: true,
+    });
   });
 
   afterEach(() => {
+    sessionStorage.clear();
     vi.restoreAllMocks();
+    Object.defineProperty(window, 'location', {
+      value: originalLocation,
+      writable: true,
+      configurable: true,
+    });
   });
 
-  it('does nothing when no retry flag in sessionStorage', () => {
-    checkChunkRecovery();
+  it('announces nothing when no reload preceded it', async () => {
+    renderLoaded();
+    expect(await screen.findByText('page')).toBeInTheDocument();
     expect(trackEvent).not.toHaveBeenCalled();
   });
 
-  it('tracks the recovery once and clears the flag', () => {
-    sessionStorage.setItem('chunk-retry', '1');
-    checkChunkRecovery();
-    expect(trackEvent).toHaveBeenCalledWith('error:chunk-load-recovered', { path: '/' });
-    expect(sessionStorage.getItem('chunk-retry')).toBeNull();
+  it('announces the recovery once after the automatic reload, and keeps the marker', async () => {
+    const reloadedAt = Date.now();
+    sessionStorage.setItem('chunk-retry', String(reloadedAt));
 
-    vi.clearAllMocks();
-    checkChunkRecovery();
-    expect(trackEvent).not.toHaveBeenCalled();
+    renderLoaded().unmount();
+    renderLoaded();
+    expect(await screen.findByText('page')).toBeInTheDocument();
+
+    expect(trackEvent).toHaveBeenCalledTimes(1);
+    expect(trackEvent).toHaveBeenCalledWith('error:chunk-load-recovered', { path: '/projects' });
+    expect(sessionStorage.getItem('chunk-retry')).toBe(`${reloadedAt}:recovered`);
   });
 
-  // It runs in App's mount effect, outside every error boundary: a throw there blanks the page.
-  it('never throws when sessionStorage does', () => {
+  // The loop this guards: one chunk loads, another never does. If a loaded chunk (or the app
+  // mounting) dropped the marker, every load would be granted a reload of its own.
+  it('does not grant another reload to a chunk that keeps failing', async () => {
+    sessionStorage.setItem('chunk-retry', String(Date.now()));
+
+    renderLoaded();
+    expect(await screen.findByText('page')).toBeInTheDocument();
+    renderLazy(() => Promise.reject(new Error(CHUNK_ERROR)));
+
+    expect(await screen.findByText(`caught: ${CHUNK_ERROR}`)).toBeInTheDocument();
+    expect(reload).not.toHaveBeenCalled();
+    expect(reportError).toHaveBeenCalledWith(expect.any(Error), 'unhandled-error');
+  });
+
+  it('still renders where sessionStorage throws', async () => {
     blockSessionStorage();
-    expect(() => checkChunkRecovery()).not.toThrow();
+    renderLoaded();
+    expect(await screen.findByText('page')).toBeInTheDocument();
+    expect(trackEvent).not.toHaveBeenCalled();
   });
 });

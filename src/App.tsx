@@ -9,7 +9,6 @@ import { initErrorTracking } from 'utils/errorTracking';
 import { apiUrl } from 'api/utils/config';
 import StagingBadge from 'views/components/StagingBadge';
 import { initAnalytics } from 'utils/analytics';
-import { checkChunkRecovery } from 'utils/lazyWithRetry';
 import useSWUpdate from 'hooks/useSWUpdate';
 
 initErrorTracking(apiUrl('/client-errors'));
@@ -21,7 +20,6 @@ export default function App() {
   // consent wall; the footer says so and the privacy policy spells it out.
   useEffect(() => {
     initAnalytics();
-    checkChunkRecovery();
   }, []);
 
   return (
