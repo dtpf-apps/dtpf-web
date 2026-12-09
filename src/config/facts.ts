@@ -60,6 +60,8 @@ export interface Facts {
   tests: { total: number };
   dauthTenants: number;
   saasSince: string;
+  /** Last day of that employment; absent while it is ongoing. */
+  saasUntil?: string;
   projects: Record<MeasuredProject, ProjectFacts>;
   platform: PlatformFacts;
 }
@@ -126,6 +128,19 @@ export function yearsSince(isoDate: string, now: Date = new Date()): number {
 }
 
 /**
+ * The hero's "years in B2B SaaS": whole years of that employment. Counted up to its last day
+ * once it has one, so the figure stops growing when the job ended instead of ageing with the page.
+ */
+export function saasYears(now: Date = new Date()): number {
+  return yearsSince(facts.saasSince, facts.saasUntil ? new Date(facts.saasUntil) : now);
+}
+
+/** "88.000+" / "88,000+": the test total floored to the thousand, so the live count never undercuts it. */
+export function testsFigure(lang: string): string {
+  return `${formatInt(roundDownToThousand(facts.tests.total), lang)}+`;
+}
+
+/**
  * Interpolation values for a project's translated copy: `{{tests}}`, `{{backend}}`,
  * `{{frontend}}`, `{{e2e}}`, `{{packages}}`, `{{tenants}}` and, where measured,
  * `{{mcpTools}}` (floored to the ten, for a "more than N" sentence), already formatted
@@ -168,5 +183,18 @@ export function platformVars(lang: string): Record<string, string> {
     repos: formatInt(p.ci.repos, lang),
     forges: formatInt(p.ci.forges, lang),
     measuredAt: formatDate(facts.generatedAt, lang),
+  };
+}
+
+/**
+ * Interpolation values for the experience entries (About and the CV): the platform figures
+ * plus the app census and the test total floored to the thousand, as `{{tests}}`.
+ */
+export function experienceVars(lang: string): Record<string, string> {
+  return {
+    ...platformVars(lang),
+    apps: String(facts.apps.production),
+    publicApps: String(facts.apps.public),
+    tests: formatInt(roundDownToThousand(facts.tests.total), lang),
   };
 }

@@ -2,7 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../helpers/renderWithProviders';
 import Home from '../../src/views/pages/Home';
-import { facts, formatInt, roundDownToThousand, yearsSince } from '../../src/config/facts';
+import { facts, formatInt, roundDownToThousand, saasYears } from '../../src/config/facts';
 import { trackEvent } from '../../src/utils/analytics';
 
 vi.mock('../../src/utils/analytics', () => ({
@@ -34,7 +34,41 @@ describe('Home', () => {
   it('renders the hero tagline and the availability line', () => {
     renderWithProviders(<Home />);
     expect(screen.getByText(/from production to the people who use them/)).toBeInTheDocument();
-    expect(screen.getByText('Open to offers · remote or hybrid from Mallorca')).toBeInTheDocument();
+    expect(
+      screen.getByText('Open to offers and freelance projects · remote or hybrid from Mallorca')
+    ).toBeInTheDocument();
+  });
+
+  it('renders the services section: three offers, each with its evidence link, and a contact CTA', async () => {
+    const user = userEvent.setup();
+    renderWithProviders(<Home />);
+    const section = screen
+      .getByRole('heading', { level: 2, name: 'What I can do for your team or business' })
+      .closest('section')!;
+    expect(
+      within(section)
+        .getAllByRole('heading', { level: 3 })
+        .map((h) => h.textContent)
+    ).toEqual([
+      'AI inside your product',
+      'Full-stack TypeScript at a fixed price',
+      'Automation for small businesses',
+    ]);
+    expect(
+      within(section)
+        .getAllByRole('link')
+        .map((a) => a.getAttribute('href'))
+    ).toEqual(['/projects/dcompany', '/about', '/platform', '/contact']);
+
+    await user.click(within(section).getByRole('link', { name: /See my experience/ }));
+    expect(trackEvent).toHaveBeenCalledWith('home:service-card', { card: 2 });
+    await user.click(within(section).getByRole('link', { name: 'Tell me about your case' }));
+    expect(trackEvent).toHaveBeenCalledWith('home:services-cta');
+  });
+
+  it('claims nothing about users it cannot count', () => {
+    renderWithProviders(<Home />);
+    expect(document.body.textContent).not.toMatch(/real users/i);
   });
 
   it('interpolates the dauth tenant count into the featured card', () => {
@@ -114,7 +148,8 @@ describe('Home', () => {
   it('tracks a click on an evidence link with the card number', async () => {
     const user = userEvent.setup();
     renderWithProviders(<Home />);
-    await user.click(screen.getByText('See the platform'));
+    // "See the platform" is also a service card's link further down: the first one is this card's.
+    await user.click(screen.getAllByText('See the platform')[0]);
     expect(trackEvent).toHaveBeenCalledWith('home:how-card', { card: 3 });
   });
 
@@ -145,9 +180,9 @@ describe('Home', () => {
     expect(screen.getByText('AI')).toBeInTheDocument();
   });
 
-  it('computes the SaaS years from the start date instead of a typed figure', () => {
+  it('computes the SaaS years from the employment dates instead of a typed figure', () => {
     renderWithProviders(<Home />);
-    expect(screen.getByText(String(yearsSince(facts.saasSince)))).toBeInTheDocument();
+    expect(screen.getByText(String(saasYears()))).toBeInTheDocument();
     expect(screen.queryByText('3+')).not.toBeInTheDocument();
   });
 

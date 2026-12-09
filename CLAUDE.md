@@ -37,7 +37,8 @@ test/
 ├── App.test.tsx                      # Umami starts on every visit, no consent gate
 ├── api/config.test.ts                # apiUrl(): same-origin /api/v1 prefix
 ├── config/
-│   ├── facts.test.ts                 # facts.json consistency, 120-day staleness (CI only), platform figures, formatting helpers, MCP count
+│   ├── facts.test.ts                 # facts.json consistency, 120-day staleness (CI only), platform figures, formatting helpers, MCP count, SaaS years stop at the job's last day, every `{{placeholder}}` of the experience copy has a value
+│   ├── profile.test.ts               # every experience/education/tool key exists in es/en, no orphan `exp_*`/`edu_*` text, the dates the résumé carries, no tool listed twice
 │   ├── platform.test.ts              # every locale key referenced exists in es/en, "used by" slugs are projects, figure variables exist, no inventory (IP, CT/VM number, internal host) in the copy — with a positive control
 │   ├── projects.test.ts              # order, featured four, status vs. liveUrl, no undefined version in a tag
 │   └── site.test.ts                  # canonical/OG path helpers, JSON-LD builders and `<` escaping
@@ -57,7 +58,7 @@ test/
 │   ├── template.test.ts              # head injection with data-prerender, <html lang>, strip
 │   ├── sitemap.test.ts               # one URL per route, privacy ES-only
 │   ├── og.test.ts                    # card text from the page title, embedded fonts, no network URL
-│   └── pdf.test.ts                   # CV routes, file names, size floor
+│   └── pdf.test.ts                   # CV routes, file names, size floor, page count and the two-page ceiling
 ├── utils/
 │   ├── analytics.test.ts             # Umami analytics init/tracking
 │   ├── errorTracking.test.ts         # listeners, dedup, 2 s batching, flush on pagehide, exact request
@@ -78,10 +79,10 @@ test/
 │   ├── StagingBadge.test.tsx         # staging hostname badge
 │   └── printHidden.test.tsx          # header, footer and staging badge carry print:hidden
 └── pages/
-    ├── Home.test.tsx                  # proof bar from facts, bento, "How I work" cards and links, CTAs, trackEvent
+    ├── Home.test.tsx                  # proof bar from facts, bento, "How I work" cards and links, the three service cards and their links, CTAs, trackEvent
     ├── homeViewport.test.tsx          # the "How I work" scroll event; own file because Framer Motion caches its IntersectionObserver on first render
     ├── Platform.test.tsx              # six measured figures, dated line, six cards, tools without links, project links, diagram (nodes, accessible name, no headings/focusables), no inventory, CTAs, trackEvent
-    ├── About.test.tsx                 # profile, experience, tools, CV button, trackEvent
+    ├── About.test.tsx                 # profile, experience entries with their stages, dates and measured figures, education, spoken languages, tools, CV button, trackEvent
     ├── Projects.test.tsx              # one card per project, badge per status, visit link only with liveUrl, trackEvent
     ├── ProjectDetail.test.tsx         # case study, metrics, status note, store link, private project without buttons, unknown slug = 404 page, SEO, trackEvent
     ├── Contact.test.tsx               # limits, request body, success toast and reset, each API error code → its own copy, network/timeout, direct links
@@ -104,13 +105,16 @@ The language lives in the URL: `/` is Spanish (canonical) and `/en/...` is Engli
 
 **Pages (each also under `/en`):**
 
-- `/` — Home (hero, bento grid projects, "How I work" — four habit cards whose figures come from `facts.json` and whose links point at the page that proves each one —, stack, CTA)
+- `/` — Home (hero, bento grid projects, "How I work" — four habit cards whose figures come from `facts.json` and whose links point at the page that proves each one —, services — three offers a team or a business can hire, each linking to its proof, plus a contact CTA —, stack, CTA)
 - `/projects` — Projects list with stacked cards
 - `/projects/:slug` — Project detail with case study (Problem → Solution → Result)
 - `/platform` — Platform: six measured figures (`platformVars()`), a request-path architecture diagram (`ArchitectureDiagram`, HTML + CSS grid, no SVG) and six building-block cards; data in `config/platform.ts`, copy in the `platform_*` locale keys. Architecture, not inventory: no IPs, hostnames or machine ids anywhere
-- `/about` — Profile card, bio, experience, tools grid, CV button
+- `/about` — Profile card, bio, experience, education, spoken languages, tools grid, CV button
 - `/contact` — Contact form + direct links (incl. CV)
-- `/cv` — Printable A4 résumé built from the site data (`config/profile.ts`, `config/projects.ts`, locale strings) + PDF download (`cvPdfPath(lang)`)
+- `/cv` — Printable A4 résumé built from the site data (`config/profile.ts`, `config/projects.ts`, locale strings) + PDF download (`cvPdfPath(lang)`). Two pages on paper: the project stack chips are screen-only and the print is scaled (`PDF_SCALE`)
+
+**Experience is one list for both pages** (`config/profile.ts` → `views/components/ExperienceDetails.tsx`): an entry has a context paragraph, bullets, or — for one employer with several roles — `stages`, each an `h4` with its own bullets. Entries, dates and wording follow the résumé the owner sends to companies; the site never carries a date or a role that document does not. The own-projects bullets take their figures from `experienceVars(lang)`.
+
 - `/privacy-policy` — Static GDPR/LOPD page (Spanish only in the sitemap: `esOnly` on its `<Seo>`)
 - `*` — 404 Not Found
 
@@ -144,16 +148,16 @@ A crawler or link-preview bot that does not run JavaScript sees none of that, so
 1. `serve.mjs` serves `dist/` on 127.0.0.1; `prerender.mjs` opens each of the 30 routes (`routes.mjs`: every page × both languages, project slugs read from `config/projects.ts`) in headless Chromium with third-party requests refused and copies only the SEO tags (plus the JSON-LD script) out of the live DOM.
 2. `template.mjs` injects them, marked `data-prerender`, into the untouched `dist/index.html` template with the right `<html lang>`, and `index.mjs` writes `dist/<route>/index.html` (the home is `dist/index.html` itself). `#root` stays empty — head-only pre-rendering, not SSR; `utils/removePrerendered.ts` strips the marked tags before `createRoot`, so React never duplicates them.
 3. `og.mjs` renders a 1200×630 card per route (brand, page title, description, the first desktop screenshot for a project page; fonts embedded from `src/assets/fonts/`) to `dist/og/<lang>/<key>.png`.
-4. `pdf.mjs` prints `/cv` and `/en/cv` in the light theme to `dist/cv/david-pizarro-frick-{es,en}.pdf` (A4, 12 mm margins). The CV page uses plain elements (no Framer Motion) and `print:` utilities plus the `@media print` block in `portfolio.css`, so the print is the page.
+4. `pdf.mjs` prints `/cv` and `/en/cv` in the light theme to `dist/cv/david-pizarro-frick-{es,en}.pdf` (A4, 12 mm margins, scaled by `PDF_SCALE` so the résumé fits `PDF_MAX_PAGES`). The CV page uses plain elements (no Framer Motion) and `print:` utilities plus the `@media print` block in `portfolio.css`, so the print is the page.
 5. `sitemap.mjs` writes `dist/sitemap.xml` (every route with its alternates; `/privacy-policy` Spanish only); `public/robots.txt` points at it.
 
-`pnpm postbuild:check` (`check.mjs`, run by CI after the build) reads only `dist/` and fails on a route without its pre-rendered title, description, canonical, `og:url` equal to it, hreflang alternates or `og:image` file; a missing or tiny PDF; a sitemap gap; or a shell that still references `/src/` or a font host. dtpf-api's catch-all serves `client/<route>/index.html` when it exists and the shell with a 404 status otherwise. The service worker precaches the Vite output only (`js,css,html,svg`); the route files are written afterwards, so an installed SW keeps navigating through the precached shell while crawlers and first visits get the per-route file from the server.
+`pnpm postbuild:check` (`check.mjs`, run by CI after the build) reads only `dist/` and fails on a route without its pre-rendered title, description, canonical, `og:url` equal to it, hreflang alternates or `og:image` file; a missing or tiny PDF, or one longer than two pages; a sitemap gap; or a shell that still references `/src/` or a font host. dtpf-api's catch-all serves `client/<route>/index.html` when it exists and the shell with a 404 status otherwise. The service worker precaches the Vite output only (`js,css,html,svg`); the route files are written afterwards, so an installed SW keeps navigating through the precached shell while crawlers and first visits get the per-route file from the server.
 
 ### Projects Data
 
 `src/config/projects.ts` — Typed `Project` interface with 8 projects in display order: dcompany, dauth, dinventory, dalist (the four with `featured: true`, which the Home bento grid renders in array order), then petitairam.com (`airam`), dstash, dwealth, audity. Each has i18n keys for name, tagline (optionally a longer `taglineLongKey` for the detail header), description, an optional `caseStudy` (`problemKey`, `solutionKey`, `resultKey`: all three or none; without it — audity — the detail page shows the description), stack array, metrics, and a `status` — `production` | `beta` | `client` | `private` — that drives the badge (`views/components/ProjectStatusBadge.tsx`) and whether a visit link is rendered at all: `liveUrl` is optional and absent for `private` apps (dwealth), `statusNoteKey` adds a one-line access note under the detail title (dcompany, dwealth), `storeUrl` renders the official Google Play badge (`public/badges/google-play-{es,en}.png`, served as supplied, never restyled) on dalist. An optional `media` array (`ProjectMedia`: `src` under `public/projects/<slug>/`, `altKey` in both locales, intrinsic `width`/`height`) feeds the "Screenshots" section of the detail page (`views/components/ProjectGallery.tsx`: thumbnail buttons + lightbox dialog with Esc/arrows/focus trap/focus return); no `media` means no section. Captures come from public pages or demo data only, never real user data, and are WebP outside the PWA precache glob. The portfolio itself is not a project card: the footer's "This site" line shows its stack and test count from `facts.projects.dtpf` and links to the public repo. Content rules: the AIRAM client is named only as the brand, never the person; dwealth has no public URL by design.
 
-**No figure is typed in source.** Stack versions, test counts, the dauth tenant count and the app census ("11 in production · 8 public") come from `src/config/facts.json`, generated by `scripts/utils/portfolio-facts.py` in the d-context workspace (ops-dashboard results + each repo's `package.json` + the public dauth `get-domain` endpoint with a negative control). `src/config/facts.ts` types it and formats numbers per language (`formatInt`: `87.021` in Spanish, `87,021` in English — deliberately not `Intl`, whose es-ES rule leaves four-digit numbers ungrouped). Locale strings carry `{{tests}}`, `{{backend}}`, `{{tenants}}`… and the pages pass `projectVars(slug, lang)`; the hero's "years in SaaS" is `yearsSince(facts.saasSince)`. The platform page reads `facts.platform` (Proxmox nodes and guests, replication jobs, PBS datastores and bytes, Prometheus targets/probes/alert rules, CI workflow files — measured by the same script against Prometheus and the local checkouts) through `platformVars(lang)`, which also formats the backup usage in TB (`formatDecimal`) and the generation day as a long date (`formatDate`). `test/config/facts.test.ts` fails the CI build (the workflow sets `CI=true`) when `generatedAt` is older than 120 days — regenerate the file, commit, done.
+**No figure is typed in source.** Stack versions, test counts, the dauth tenant count and the app census ("N in production · M public") come from `src/config/facts.json`, generated by `scripts/utils/portfolio-facts.py` in the d-context workspace (ops-dashboard results + each repo's `package.json` + the public dauth `get-domain` endpoint with a negative control). `src/config/facts.ts` types it and formats numbers per language (`formatInt`: `87.021` in Spanish, `87,021` in English — deliberately not `Intl`, whose es-ES rule leaves four-digit numbers ungrouped). Locale strings carry `{{tests}}`, `{{backend}}`, `{{tenants}}`… and the pages pass `projectVars(slug, lang)`; the hero's "years in SaaS" is `saasYears()`: whole years from `facts.saasSince` to `facts.saasUntil`, the job's last day, so the figure stopped growing when the job ended (to today while there is no end date). The platform page reads `facts.platform` (Proxmox nodes and guests, replication jobs, PBS datastores and bytes, Prometheus targets/probes/alert rules, CI workflow files — measured by the same script against Prometheus and the local checkouts) through `platformVars(lang)`, which also formats the backup usage in TB (`formatDecimal`) and the generation day as a long date (`formatDate`). `test/config/facts.test.ts` fails the CI build (the workflow sets `CI=true`) when `generatedAt` is older than 120 days — regenerate the file, commit, done.
 
 ### API
 
@@ -204,7 +208,7 @@ src/
 ├── config/facts.json            # Measured figures — generated by scripts/utils/portfolio-facts.py (d-context)
 ├── config/facts.ts              # Typed access + per-language number formatting for facts.json
 ├── config/platform.ts           # Platform page data: diagram nodes and tiers, figures strip, six cards
-├── config/profile.ts            # Experience + tool groups (About and Cv)
+├── config/profile.ts            # Experience (entries, stages, bullets), education and tool groups (About and Cv)
 ├── config/projects.ts           # Project data (8 projects, status + featured flags; versions and counts from facts.json)
 ├── config/site.ts               # SITE_URL, SITE_NAME, AUTHOR, canonical/OG helpers, JSON-LD builders, cvPdfPath
 ├── contexts/theme/              # ThemeContext + ThemeProvider + useTheme
@@ -231,6 +235,7 @@ src/
 │   ├── layouts/PortfolioLayout.tsx  # Header + page transitions + footer; syncs i18n to the URL, saved-language redirect
 │   ├── components/
 │   │   ├── ArchitectureDiagram.tsx # Platform page: request path as ordered lists, aria-hidden connectors, sr-only summary
+│   │   ├── ExperienceDetails.tsx # Context, bullets and stages under an experience entry (About and Cv; plain elements, printable)
 │   │   ├── navigation/{Header,Footer}.tsx
 │   │   ├── ProjectGallery.tsx   # Screenshot thumbnails + lightbox dialog (Esc/arrows/focus trap/focus return)
 │   │   ├── ProjectStatusBadge.tsx # Production / Private beta / Client work / Private pill per project status

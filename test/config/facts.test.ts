@@ -1,5 +1,6 @@
 import {
   ageInDays,
+  experienceVars,
   facts,
   formatDate,
   formatDecimal,
@@ -9,8 +10,12 @@ import {
   projectVars,
   roundDownToTen,
   roundDownToThousand,
+  saasYears,
+  testsFigure,
   yearsSince,
 } from '../../src/config/facts';
+import { en } from '../../src/assets/locale/en';
+import { es } from '../../src/assets/locale/es';
 import { projects } from '../../src/config/projects';
 
 // Regenerate with `python3 scripts/utils/portfolio-facts.py` from the d-context workspace.
@@ -146,6 +151,59 @@ describe('yearsSince', () => {
 
   it('never goes negative', () => {
     expect(yearsSince('2030-01-01', new Date('2026-10-13'))).toBe(0);
+  });
+});
+
+describe('saasYears', () => {
+  const generated = facts.saasUntil;
+
+  afterEach(() => {
+    if (generated === undefined) delete facts.saasUntil;
+    else facts.saasUntil = generated;
+  });
+
+  it('stops counting on the last day of the job, however old the page gets', () => {
+    facts.saasUntil = '2026-10-31';
+    const closed = yearsSince(facts.saasSince, new Date('2026-10-31'));
+    expect(saasYears(new Date('2026-12-09'))).toBe(closed);
+    expect(saasYears(new Date('2031-01-01'))).toBe(closed);
+  });
+
+  it('counts up to today while the job has no end date', () => {
+    delete facts.saasUntil;
+    const now = new Date('2031-01-01');
+    expect(saasYears(now)).toBe(yearsSince(facts.saasSince, now));
+  });
+});
+
+describe('testsFigure', () => {
+  it('floors the site total to the thousand, grouped for the language, with a plus', () => {
+    const floor = roundDownToThousand(facts.tests.total);
+    expect(testsFigure('es')).toBe(`${formatInt(floor, 'es')}+`);
+    expect(testsFigure('en')).toBe(`${formatInt(floor, 'en')}+`);
+  });
+});
+
+describe('experienceVars', () => {
+  it('carries the census, the floored test total and every platform figure', () => {
+    const vars = experienceVars('en');
+    expect(vars.apps).toBe(String(facts.apps.production));
+    expect(vars.publicApps).toBe(String(facts.apps.public));
+    expect(vars.tests).toBe(formatInt(roundDownToThousand(facts.tests.total), 'en'));
+    expect(vars).toMatchObject(platformVars('en'));
+  });
+
+  it('fills every placeholder the experience entries use, in both languages', () => {
+    const used = new Set<string>();
+    for (const locale of [es, en] as Record<string, string>[]) {
+      for (const [key, text] of Object.entries(locale)) {
+        if (!key.startsWith('exp_')) continue;
+        for (const match of text.matchAll(/\{\{(\w+)\}\}/g)) used.add(match[1]);
+      }
+    }
+    expect(used.size).toBeGreaterThan(0);
+    const vars = experienceVars('es');
+    for (const name of used) expect(vars[name], `{{${name}}}`).toBeTruthy();
   });
 });
 

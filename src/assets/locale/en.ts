@@ -16,12 +16,12 @@ export const en = {
   hero_proof_saas: 'years in B2B SaaS',
   hero_cta_projects: "See what I've built",
   hero_cta_contact: "Let's talk",
-  availability: 'Open to offers · remote or hybrid from Mallorca',
+  availability: 'Open to offers and freelance projects · remote or hybrid from Mallorca',
 
   // Home: Projects section
   home_projects_label: 'Projects',
   home_projects_heading: 'Deployed, monitored, maintained',
-  home_projects_desc: 'Each of these is deployed, with real users, CI/CD and monitoring.',
+  home_projects_desc: 'Each of these is in production, with its tests, CI/CD, staging and monitoring.',
   home_projects_case_study: 'Case study',
   home_projects_visit: 'Visit',
   // Home: How I work — four habits, each linked to the page that proves it
@@ -45,6 +45,25 @@ export const en = {
     'Self-hosted speech and vision models on my own GPUs, agents with human approval and a full audit trail, and a guard harness for the assistant itself.',
   home_how_4_link: 'See dcompany',
   home_how_4_link_alt: 'See dinventory',
+
+  // Home: Services — what a team or a business can hire, each linked to its proof
+  home_services_label: 'Services',
+  home_services_heading: 'What I can do for your team or business',
+  home_services_desc:
+    'Available to join a team or for projects with an agreed scope and a fixed price. Three things I already do in production.',
+  home_services_1_title: 'AI inside your product',
+  home_services_1_body:
+    'Agents, RAG, MCP servers and automations with Claude inside a product that already exists, with human approval where it matters and a record of every action.',
+  home_services_1_link: 'See dcompany, my agent platform',
+  home_services_2_title: 'Full-stack TypeScript at a fixed price',
+  home_services_2_body:
+    'New features, migrations and performance work in React, Next.js and Node.js: scope and price agreed before starting, and delivered with its tests.',
+  home_services_2_link: 'See my experience',
+  home_services_3_title: 'Automation for small businesses',
+  home_services_3_body:
+    'Support requests, documents and voice notes turned into data: from the email or the recording to the updated record, with transcription on my own infrastructure.',
+  home_services_3_link: 'See the platform',
+  home_services_cta: 'Tell me about your case',
 
   // Home: Stack
   home_stack_label: 'Stack',
@@ -77,35 +96,78 @@ export const en = {
   // About
   about_title: 'About',
   about_bio_p1:
-    "I'm a full-stack engineer at Storaia, a fashion-tech SaaS for the European fashion trade. I work across the whole product, from the backend to the UI, with Next.js, NestJS and TypeScript.",
+    "I'm a full-stack developer working in TypeScript, React and Node.js. For more than three years I worked on a B2B fashion SaaS platform used by more than twenty brands: I led the frontend of its two portals and then joined the team that rebuilt it from scratch as a full-stack platform on AWS (Next.js, NestJS, PostgreSQL), where I built its AI assistant.",
   about_bio_p2:
-    "Outside work I build and run {{apps}} apps of my own in production ({{publicApps}} public) — from a multi-tenant auth system to an AI agent platform — on infrastructure I also run myself. These aren't exercises: they have real users, CI/CD, staging, monitoring and automated deploys.",
+    "Alongside that I design, build and run {{apps}} apps in production on my own ({{publicApps}} public) — among them a multi-tenant AI agent platform, a passwordless authentication service and an app published on Google Play — on infrastructure I also run myself. These aren't exercises: each one has its tests, CI/CD, staging, monitoring and automated deploys.",
   about_bio_p3:
     'What drives me is taking an idea from zero to a working product, and keeping it working. I use AI — Claude Code day to day, and self-hosted models on my own GPUs — as part of the engineering process, under the same tests and gates as the rest of the code.',
   about_role: 'Senior Full-Stack Engineer',
   about_location: 'Mallorca, Spain',
   about_experience: 'Experience',
   about_tools: 'Tools',
+  about_tools_languages: 'Languages',
   about_tools_frontend: 'Frontend',
   about_tools_backend: 'Backend',
   about_tools_platform: 'Platform & DevOps',
   about_tools_ai: 'AI & inference',
   about_tools_quality: 'Quality',
+  about_tools_security: 'Security',
+  about_education: 'Education',
+  about_languages: 'Spoken languages',
+  about_languages_list:
+    'Spanish (native) · Catalan (professional) · English (technical: reading and writing)',
 
-  // Experience
-  exp_storaia_role: 'Full-Stack Engineer',
-  exp_storaia_company: 'Storaia',
-  exp_storaia_period: 'Jul 2023 — Present',
-  exp_storaia_desc:
-    'Storaia is a fashion-tech SaaS for the European fashion trade: one platform for catalogue, orders, pricing and sell-out data, used by brands, multi-brand retailers and sales agents, and connected to 40+ systems (e-commerce, ERP, POS). Next.js + NestJS + TypeScript, tested with Jest.',
-  exp_palmira_role: 'Full-Stack Developer',
-  exp_palmira_company: 'Palmira',
-  exp_palmira_period: 'Jun 2021 — Jun 2023',
-  exp_palmira_desc: 'Mobile and web apps with React Native, Node.js and MongoDB.',
-  exp_assembler_role: 'Master in Full-Stack Development',
-  exp_assembler_company: 'Assembler Institute of Technology',
-  exp_assembler_period: 'Oct 2022 — May 2023',
-  exp_assembler_desc: '1200+ hours, 30+ projects. MERN stack, agile methodologies.',
+  // Experience — the same entries, dates and wording as the résumé sent to companies.
+  // Figures of the own-projects entry arrive from experienceVars() in config/facts.ts.
+  exp_fashion_title: 'Hub4Retail → Storaia',
+  exp_fashion_period: 'Jul 2023 — Oct 2026 · Remote (Barcelona)',
+  exp_fashion_context:
+    'A B2B SaaS platform for fashion wholesale that connects brands and multi-brand retailers through their catalogue, sales and stock data, with more than twenty brands (Lacoste, Levi’s, Camper, Ecoalf). The same company, team and product in two stages: the original platform and its ground-up rebuild.',
+  exp_hub4retail_role: 'Frontend Developer · Hub4Retail',
+  exp_hub4retail_period: '2023 — 2026',
+  exp_hub4retail_1:
+    'Led the frontend of both portals of the platform (brand and multi-brand) from day one: author of more than 90% of the commits on each, over 2,000 in total.',
+  exp_hub4retail_2:
+    'Catalogue with search, filters and downloads; product media; customers, points of sale and sales agents; dashboards.',
+  exp_hub4retail_3:
+    'Data integration: sales imports from CSV and Excel with a field mapping that triggers the ETL, Shopify and SFTP connectors, sell-out matching, stock and multi-store inventory.',
+  exp_hub4retail_4:
+    'Migrated both portals from Create React App to Vite, React 19 and Ant Design 6, with state typed end to end; TypeScript, SCSS, Auth0, i18n in 4 languages, Vitest.',
+  exp_storaia_role: 'Full-Stack Developer · Storaia',
+  exp_storaia_period: '2026',
+  exp_storaia_1:
+    'Took part in the ground-up rebuild of the platform, from the monorepo to its infrastructure: 5 portals (brand, multi-brand, agents, partners and admin), 255 screens and 37 backend modules.',
+  exp_storaia_2:
+    'Designed and built the platform’s AI assistant (AWS Bedrock, Claude), which explains each screen and carries out actions, and the EDI exchange module used with large groups in the sector.',
+  exp_storaia_3:
+    'Next.js 15, React 19, Tailwind and an in-house component library; NestJS, PostgreSQL (Prisma), Redis and Socket.IO; i18n in 6 languages.',
+  exp_storaia_4:
+    'Infrastructure as code on AWS with Terraform (ECS Fargate, Lambda, Cognito, SES, CloudFront) and CI/CD with GitHub Actions; AI-agent-assisted development with more than 1,100 automated test files.',
+  exp_own_title: 'Software Developer',
+  exp_own_org: 'Own projects',
+  exp_own_period: '2019 — Present',
+  exp_own_1:
+    '{{apps}} apps in production ({{publicApps}} public) designed, built, deployed and run single-handedly, with more than {{tests}} automated tests.',
+  exp_own_2:
+    'My own infrastructure: a {{nodes}}-node Proxmox cluster in high availability with ZFS replication, {{lxc}} containers and {{vms}} virtual machines backed up to Proxmox Backup Server, redundant OPNsense firewalls, CI/CD with {{workflows}} workflows across {{repos}} repositories, and Prometheus, Loki and Grafana with {{alertRules}} alert rules.',
+  exp_own_3:
+    'Self-hosted AI on my own GPUs: Whisper, pyannote, Qwen with llama.cpp, embeddings and a reranker; hybrid RAG (lexical + embeddings + reranking) in production.',
+  exp_own_4:
+    'Daily development with Claude Code and a harness of my own (guards, hooks and memory), plus my own MCP servers.',
+  exp_palmira_title: 'Full-Stack Developer',
+  exp_palmira_org: 'Palmira App',
+  exp_palmira_period: 'Feb 2023 — Jun 2023',
+  exp_palmira_1:
+    'An app to improve the lives of people with dementia and Alzheimer’s, from concept to implementation: React Native, TypeScript, Node.js, MongoDB and Jest. The project did not continue for lack of funding.',
+  exp_earlier_title: 'Earlier career',
+  exp_earlier_period: '2006 — 2022',
+  exp_earlier_context:
+    'Supermarket manager at Grupo IFA, from shop assistant to manager (2010 – 2017), and construction foreman.',
+
+  // Education
+  edu_master: 'Master in Software Development (Full Stack)',
+  edu_daw: 'Vocational degree · Web Application Development (DAW)',
+  edu_web_tools: 'Vocational degree · Web Tools',
 
   // Contact
   contact_title: 'Contact',
@@ -349,7 +411,7 @@ export const en = {
   seo_desc_home:
     'Portfolio of David T. Pizarro Frick, senior full-stack engineer in Mallorca. I build and run web products from idea to production, with CI/CD, staging and monitoring.',
   seo_desc_projects:
-    'The apps I built and keep running in production: authentication, file storage, shopping lists, an AI agent platform and more, each with its case study.',
+    'The apps I built and keep running in production: authentication, file storage, collaborative notes, an AI agent platform and more, each with its case study.',
   seo_desc_about:
     'Senior full-stack engineer with years in B2B SaaS: experience, tools and how I work, based in Mallorca.',
   seo_desc_contact:

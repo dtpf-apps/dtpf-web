@@ -18,7 +18,7 @@ describe('Footer', () => {
   it('renders LinkedIn link', () => {
     const { getByText } = renderWithProviders(<Footer />);
     const link = getByText('LinkedIn');
-    expect(link).toHaveAttribute('href', 'https://www.linkedin.com/in/david-tomas-pizarro-frick');
+    expect(link).toHaveAttribute('href', 'https://www.linkedin.com/in/david-thomas-pizarro-frick');
   });
 
   it('renders GitHub link', () => {

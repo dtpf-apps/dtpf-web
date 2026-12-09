@@ -1,19 +1,19 @@
 {
   "apps": {
-    "production": 11,
+    "production": 13,
     "public": 8
   },
-  "dauthTenants": 6,
-  "generatedAt": "2026-10-14",
+  "dauthTenants": 7,
+  "generatedAt": "2026-12-09",
   "platform": {
     "backup": {
       "datastores": 3,
-      "usedBytes": 2788824113152
+      "usedBytes": 2989817262080
     },
     "ci": {
       "forges": 2,
-      "repos": 21,
-      "workflows": 39
+      "repos": 23,
+      "workflows": 41
     },
     "guests": {
       "lxc": 46,
@@ -21,7 +21,7 @@
     },
     "guestsWithoutBackup": 0,
     "monitoring": {
-      "alertRules": 85,
+      "alertRules": 88,
       "jobs": 23,
       "probes": 33,
       "targets": 65
@@ -33,10 +33,10 @@
     "airam": {
       "ci": "Gitea Actions",
       "tests": {
-        "backend": 1167,
-        "e2e": 49,
-        "frontend": 1285,
-        "total": 2501
+        "backend": 1461,
+        "e2e": 59,
+        "frontend": 1651,
+        "total": 3171
       },
       "versions": {
         "express": 5,
@@ -51,9 +51,9 @@
     "audity": {
       "ci": "GitHub Actions",
       "tests": {
-        "backend": 251,
+        "backend": 258,
         "frontend": 291,
-        "total": 542
+        "total": 549
       },
       "versions": {
         "express": 5,
@@ -67,10 +67,10 @@
     "dalist": {
       "ci": "GitHub Actions",
       "tests": {
-        "backend": 2519,
-        "e2e": 120,
-        "frontend": 2463,
-        "total": 5102
+        "backend": 2821,
+        "e2e": 189,
+        "frontend": 3269,
+        "total": 6279
       },
       "versions": {
         "express": 5,
@@ -85,11 +85,11 @@
     "dauth": {
       "ci": "GitHub Actions",
       "tests": {
-        "backend": 1258,
-        "e2e": 289,
-        "frontend": 1249,
-        "packages": 374,
-        "total": 3170
+        "backend": 1648,
+        "e2e": 395,
+        "frontend": 1775,
+        "packages": 624,
+        "total": 4442
       },
       "versions": {
         "express": 5,
@@ -103,12 +103,12 @@
     },
     "dcompany": {
       "ci": "GitHub Actions",
-      "mcpTools": 280,
+      "mcpTools": 285,
       "tests": {
-        "backend": 34386,
-        "frontend": 22624,
-        "packages": 2673,
-        "total": 59683
+        "backend": 40897,
+        "frontend": 31004,
+        "packages": 3445,
+        "total": 75346
       },
       "versions": {
         "express": 5,
@@ -123,10 +123,10 @@
     "dinventory": {
       "ci": "Gitea Actions",
       "tests": {
-        "backend": 509,
-        "e2e": 118,
-        "frontend": 830,
-        "total": 1457
+        "backend": 574,
+        "e2e": 129,
+        "frontend": 1076,
+        "total": 1779
       },
       "versions": {
         "express": 5,
@@ -141,10 +141,10 @@
     "dstash": {
       "ci": "GitHub Actions",
       "tests": {
-        "backend": 1238,
-        "e2e": 220,
-        "frontend": 2976,
-        "total": 4434
+        "backend": 1504,
+        "e2e": 289,
+        "frontend": 3050,
+        "total": 4843
       },
       "versions": {
         "express": 5,
@@ -159,10 +159,10 @@
     "dtpf": {
       "ci": "Gitea Actions",
       "tests": {
-        "backend": 69,
+        "backend": 72,
         "e2e": 62,
-        "frontend": 488,
-        "total": 619
+        "frontend": 481,
+        "total": 615
       },
       "versions": {
         "express": 5,
@@ -177,10 +177,10 @@
     "dwealth": {
       "ci": "Gitea Actions",
       "tests": {
-        "backend": 3547,
-        "e2e": 524,
-        "frontend": 4297,
-        "total": 8368
+        "backend": 5479,
+        "e2e": 361,
+        "frontend": 5385,
+        "total": 11225
       },
       "versions": {
         "express": 5,
@@ -194,8 +194,9 @@
     }
   },
   "saasSince": "2023-07-01",
+  "saasUntil": "2026-10-31",
   "tests": {
-    "total": 88774
+    "total": 117823
   },
-  "testsMeasuredAt": "2026-10-14T12:57:50.572Z"
+  "testsMeasuredAt": "2026-12-09T13:14:23.803Z"
 }

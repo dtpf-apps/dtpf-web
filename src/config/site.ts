@@ -8,7 +8,7 @@ export const SITE_NAME = 'David T. Pizarro Frick';
 export const AUTHOR = {
   name: 'David T. Pizarro Frick',
   jobTitle: 'Senior Full-Stack Engineer',
-  linkedin: 'https://www.linkedin.com/in/david-tomas-pizarro-frick',
+  linkedin: 'https://www.linkedin.com/in/david-thomas-pizarro-frick',
   github: 'https://github.com/DTPF',
   email: 'davidpizarrofrick@gmail.com',
 } as const;

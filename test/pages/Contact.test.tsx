@@ -193,8 +193,8 @@ describe('Contact', () => {
     it.each([
       ['mailto:davidpizarrofrick@gmail.com', 'davidpizarrofrick@gmail.com', 'contact:email', false],
       [
-        'https://www.linkedin.com/in/david-tomas-pizarro-frick',
-        'linkedin.com/in/david-tomas-pizarro-frick',
+        'https://www.linkedin.com/in/david-thomas-pizarro-frick',
+        'linkedin.com/in/david-thomas-pizarro-frick',
         'contact:linkedin',
         true,
       ],

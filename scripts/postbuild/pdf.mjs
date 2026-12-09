@@ -3,6 +3,10 @@ import { dirname, join } from 'node:path';
 
 export const PDF_MIN_BYTES = 10 * 1024;
 export const PDF_MARGIN = '12mm';
+// A résumé is read on two pages. The page is laid out for the screen, so the print is scaled
+// down to fit them; `pdfPagesProblem` fails the build check the day the content outgrows that.
+export const PDF_SCALE = 0.9;
+export const PDF_MAX_PAGES = 2;
 
 /** `dist`-relative file of the CV in one language; `src/config/site.ts` `cvPdfPath` links to the same name. */
 export function cvPdfFile(lang) {
@@ -18,6 +22,18 @@ export function cvRoutes(routes) {
 export function pdfProblem(file, bytes) {
   if (bytes === null) return `missing ${file}`;
   if (bytes < PDF_MIN_BYTES) return `${file} is ${bytes} bytes, under ${PDF_MIN_BYTES}`;
+  return null;
+}
+
+/** Pages in a PDF, counted from its page objects (`/Type /Page`, never the `/Pages` tree node). */
+export function pdfPageCount(buffer) {
+  return (buffer.toString('latin1').match(/\/Type\s*\/Page(?![s\w])/g) ?? []).length;
+}
+
+/** Why a CV's length cannot be shipped, or `null`: no page at all is a broken print, too many is a résumé nobody reads. */
+export function pdfPagesProblem(file, pages) {
+  if (pages === 0) return `${file} has no page`;
+  if (pages > PDF_MAX_PAGES) return `${file} has ${pages} pages, over ${PDF_MAX_PAGES}`;
   return null;
 }
 
@@ -57,6 +73,7 @@ export async function renderCvPdf(browser, origin, distDir, route) {
       format: 'A4',
       printBackground: true,
       preferCSSPageSize: true,
+      scale: PDF_SCALE,
       margin: { top: PDF_MARGIN, right: PDF_MARGIN, bottom: PDF_MARGIN, left: PDF_MARGIN },
     });
     return pdf.length;

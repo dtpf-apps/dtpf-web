@@ -1,18 +1,20 @@
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
-import { facts } from 'config/facts';
+import { experienceVars, facts } from 'config/facts';
 import { trackEvent } from 'utils/analytics';
 import { stagger, fadeUp } from 'utils/animations';
 import useRouteLang from 'router/useRouteLang';
 import Seo from 'views/components/Seo';
+import ExperienceDetails from 'views/components/ExperienceDetails';
 import { AUTHOR, personJsonLd } from 'config/site';
-import { experience, tools } from 'config/profile';
+import { education, experience, tools } from 'config/profile';
 import { LocalizedLink as Link } from 'router/LocalizedLink';
 import { paths } from 'router/paths';
 
 export default function About() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const routeLang = useRouteLang();
+  const expVars = experienceVars(i18n.language);
 
   return (
     <>
@@ -92,20 +94,43 @@ export default function About() {
           >
             {experience.map((exp) => (
               <motion.div
-                key={exp.roleKey}
+                key={exp.id}
                 variants={fadeUp}
                 className="flex gap-4 rounded-xl border border-border bg-bg-surface p-5 transition-colors hover:border-border-hover"
               >
                 <div className="mt-[7px] h-2 w-2 flex-shrink-0 rounded-full bg-accent" />
                 <div>
-                  <h3 className="text-sm font-semibold">{t(exp.roleKey)}</h3>
-                  <p className="text-[13px] font-medium text-accent">{t(exp.companyKey)}</p>
+                  <h3 className="text-sm font-semibold">{t(exp.titleKey)}</h3>
+                  {exp.orgKey && <p className="text-[13px] font-medium text-accent">{t(exp.orgKey)}</p>}
                   <p className="mb-1.5 font-mono text-[11px] text-text-muted">{t(exp.periodKey)}</p>
-                  <p className="text-[13px] leading-relaxed text-text-secondary">{t(exp.descKey)}</p>
+                  <ExperienceDetails entry={exp} vars={expVars} />
                 </div>
               </motion.div>
             ))}
           </motion.div>
+        </div>
+
+        {/* Education and spoken languages */}
+        <div className="mb-12">
+          <h2 className="mb-5 border-b border-border pb-3 font-heading text-xl font-bold tracking-tight">
+            {t('about_education')}
+          </h2>
+          <ul className="flex flex-col gap-2.5">
+            {education.map((item) => (
+              <li key={item.titleKey} className="rounded-xl border border-border bg-bg-surface p-5">
+                <h3 className="text-sm font-semibold">{t(item.titleKey)}</h3>
+                <p className="text-[13px] font-medium text-accent">{item.school}</p>
+                <p className="font-mono text-[11px] text-text-muted">{item.period}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="mb-12">
+          <h2 className="mb-5 border-b border-border pb-3 font-heading text-xl font-bold tracking-tight">
+            {t('about_languages')}
+          </h2>
+          <p className="text-[13px] leading-relaxed text-text-secondary">{t('about_languages_list')}</p>
         </div>
 
         {/* Tools */}

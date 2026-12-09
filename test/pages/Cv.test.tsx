@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { renderWithProviders } from '../helpers/renderWithProviders';
 import i18n from '../../src/utils/i18n';
 import Cv from '../../src/views/pages/Cv';
-import { experience, tools } from '../../src/config/profile';
+import { education, experience, tools } from '../../src/config/profile';
 import { projects } from '../../src/config/projects';
 import { AUTHOR } from '../../src/config/site';
 import { facts } from '../../src/config/facts';
@@ -31,17 +31,22 @@ describe('Cv', () => {
     vi.clearAllMocks();
   });
 
-  it('has one h1 (the name) and only h2/h3 beneath it', () => {
+  it('has one h1 (the name); the only h4s are the stages of a job', () => {
     renderWithProviders(<Cv />, { route: '/cv' });
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(AUTHOR.name);
-    expect(screen.queryAllByRole('heading', { level: 4 })).toHaveLength(0);
+    const stages = experience.flatMap((job) => job.stages ?? []);
+    expect(screen.queryAllByRole('heading', { level: 4 })).toHaveLength(stages.length);
+    expect(within(section('Experience')).getAllByRole('heading', { level: 4 })).toHaveLength(stages.length);
+    expect(screen.queryAllByRole('heading', { level: 5 })).toHaveLength(0);
   });
 
   it('renders the header with role, availability, location and every contact point', () => {
     renderWithProviders(<Cv />, { route: '/cv' });
     expect(screen.getByText('Senior Full-Stack Engineer')).toBeInTheDocument();
-    expect(screen.getByText('Open to offers · remote or hybrid from Mallorca')).toBeInTheDocument();
+    expect(
+      screen.getByText('Open to offers and freelance projects · remote or hybrid from Mallorca')
+    ).toBeInTheDocument();
     expect(screen.getByText('Mallorca, Spain')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: AUTHOR.email })).toHaveAttribute(
       'href',
@@ -64,7 +69,41 @@ describe('Cv', () => {
     renderWithProviders(<Cv />, { route: '/cv' });
     const jobs = section('Experience');
     expect(within(jobs).getAllByRole('heading', { level: 3 })).toHaveLength(experience.length);
-    expect(jobs).toHaveTextContent('Storaia');
+    expect(jobs).toHaveTextContent('Hub4Retail → Storaia');
+    expect(jobs).toHaveTextContent('Jul 2023 — Oct 2026');
+    expect(jobs).toHaveTextContent('Palmira App · Feb 2023 — Jun 2023');
+    expect(jobs).not.toHaveTextContent('Present ·');
+    expect(jobs.textContent).not.toMatch(/\{\{|undefined|NaN/);
+  });
+
+  it('prints every bullet of every job and stage', () => {
+    renderWithProviders(<Cv />, { route: '/cv' });
+    const jobs = section('Experience');
+    const bulletCount = experience.reduce(
+      (sum, job) =>
+        sum +
+        (job.bulletKeys?.length ?? 0) +
+        (job.stages ?? []).reduce((acc, stage) => acc + stage.bulletKeys.length, 0),
+      0
+    );
+    expect(within(jobs).getAllByRole('listitem')).toHaveLength(bulletCount);
+  });
+
+  it('closes with education and spoken languages, as the résumé does', () => {
+    renderWithProviders(<Cv />, { route: '/cv' });
+    const studies = section('Education');
+    expect(within(studies).getAllByRole('listitem')).toHaveLength(education.length);
+    expect(studies).toHaveTextContent('Master in Software Development (Full Stack)');
+    expect(studies).toHaveTextContent('Assembler Institute of Technology');
+    expect(section('Spoken languages')).toHaveTextContent('Catalan (professional)');
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'Profile',
+      'Experience',
+      'Selected projects',
+      'Tools',
+      'Education',
+      'Spoken languages',
+    ]);
   });
 
   it('lists every project with its status, and a public URL only when it has one', () => {
@@ -80,7 +119,7 @@ describe('Cv', () => {
     expect(within(list).getByText('Private')).toBeInTheDocument();
   });
 
-  it('renders the five tool groups with their items', () => {
+  it('renders every tool group with its items', () => {
     renderWithProviders(<Cv />, { route: '/cv' });
     const toolbox = section('Tools');
     expect(within(toolbox).getAllByRole('heading', { level: 3 })).toHaveLength(tools.length);
@@ -92,7 +131,14 @@ describe('Cv', () => {
   it('renders every section in Spanish too', async () => {
     await inLanguage('es', () => {
       renderWithProviders(<Cv />, { route: '/cv' });
-      for (const name of ['Perfil', 'Experiencia', 'Proyectos seleccionados', 'Herramientas']) {
+      for (const name of [
+        'Perfil',
+        'Experiencia',
+        'Proyectos seleccionados',
+        'Herramientas',
+        'Formación',
+        'Idiomas',
+      ]) {
         expect(screen.getByRole('heading', { level: 2, name })).toBeInTheDocument();
       }
       expect(screen.getByRole('link', { name: /Descargar PDF/ })).toBeInTheDocument();

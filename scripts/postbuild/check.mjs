@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 import { buildRoutes, routeFile } from './routes.mjs';
 import { expectedSitemapPaths, sitemapLocs, SITE_ORIGIN } from './sitemap.mjs';
 import { OG_MIN_BYTES } from './og.mjs';
-import { cvPdfFile, cvRoutes, pdfProblem } from './pdf.mjs';
+import { cvPdfFile, cvRoutes, pdfPageCount, pdfPagesProblem, pdfProblem } from './pdf.mjs';
 
 // Reads only files under dist/: it must stay independent of the code that produced them, so a
 // pipeline that silently skipped a step cannot vouch for itself.
@@ -97,6 +97,9 @@ for (const route of cvRoutes(routes)) {
   if (problem) problems.push(problem);
   else if (readFileSync(full).subarray(0, 5).toString('latin1') !== '%PDF-') {
     problems.push(`${file} is not a PDF`);
+  } else {
+    const tooLong = pdfPagesProblem(file, pdfPageCount(readFileSync(full)));
+    if (tooLong) problems.push(tooLong);
   }
 }
 

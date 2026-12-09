@@ -7,8 +7,18 @@ import SectionHeader from 'views/components/SectionHeader';
 import { AUTHOR, personJsonLd } from 'config/site';
 import { projects } from 'config/projects';
 import { motion } from 'framer-motion';
-import { Activity, ArrowRight, Cpu, ExternalLink, FlaskConical, GitBranch } from 'lucide-react';
-import { facts, formatInt, platformVars, projectVars, roundDownToThousand, yearsSince } from 'config/facts';
+import {
+  Activity,
+  ArrowRight,
+  Bot,
+  Cpu,
+  ExternalLink,
+  FlaskConical,
+  GitBranch,
+  Layers,
+  Workflow,
+} from 'lucide-react';
+import { facts, platformVars, projectVars, saasYears, testsFigure } from 'config/facts';
 import { trackEvent } from 'utils/analytics';
 import { stagger, fadeUp } from 'utils/animations';
 
@@ -51,6 +61,31 @@ const howCards = [
   },
 ];
 
+// What a team or a business can hire, each linking to the page that shows it done.
+const serviceCards = [
+  {
+    n: 1,
+    Icon: Bot,
+    titleKey: 'home_services_1_title',
+    bodyKey: 'home_services_1_body',
+    link: { to: projectDetailPath('dcompany'), labelKey: 'home_services_1_link' },
+  },
+  {
+    n: 2,
+    Icon: Layers,
+    titleKey: 'home_services_2_title',
+    bodyKey: 'home_services_2_body',
+    link: { to: paths.about, labelKey: 'home_services_2_link' },
+  },
+  {
+    n: 3,
+    Icon: Workflow,
+    titleKey: 'home_services_3_title',
+    bodyKey: 'home_services_3_body',
+    link: { to: paths.platform, labelKey: 'home_services_3_link' },
+  },
+];
+
 const stackItems = [
   { abbr: 'R', name: 'React' },
   { abbr: 'TS', name: 'TypeScript' },
@@ -69,10 +104,8 @@ export default function Home() {
   const { t, i18n } = useTranslation();
   const lang = i18n.language;
   const routeLang = useRouteLang();
-  // Rounded down to the thousand: the exact total is a moving target, the floor is not.
-  const testsFigure = `${formatInt(roundDownToThousand(facts.tests.total), lang)}+`;
-  const saasYears = yearsSince(facts.saasSince);
-  const howVars = { ...platformVars(lang), tests: testsFigure };
+  const tests = testsFigure(lang);
+  const howVars = { ...platformVars(lang), tests };
 
   return (
     <>
@@ -136,11 +169,11 @@ export default function Home() {
           </span>
           <span className="hidden text-text-muted md:inline">·</span>
           <span>
-            <span className="font-semibold text-text-primary">{testsFigure}</span> {t('hero_proof_tests')}
+            <span className="font-semibold text-text-primary">{tests}</span> {t('hero_proof_tests')}
           </span>
           <span className="hidden text-text-muted md:inline">·</span>
           <span>
-            <span className="font-semibold text-text-primary">{saasYears}</span> {t('hero_proof_saas')}
+            <span className="font-semibold text-text-primary">{saasYears()}</span> {t('hero_proof_saas')}
           </span>
         </motion.div>
 
@@ -299,6 +332,54 @@ export default function Home() {
             </motion.article>
           ))}
         </motion.div>
+      </section>
+
+      {/* ── Services ── */}
+      <section className="mx-auto max-w-[1100px] px-6 py-20">
+        <SectionHeader
+          label={t('home_services_label')}
+          heading={t('home_services_heading')}
+          desc={t('home_services_desc')}
+        />
+
+        <motion.div
+          variants={stagger}
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: '-50px' }}
+          className="mt-12 grid gap-4 md:grid-cols-3"
+        >
+          {serviceCards.map((card) => (
+            <motion.article
+              key={card.n}
+              variants={fadeUp}
+              className="relative flex flex-col overflow-hidden rounded-2xl border border-border bg-bg-surface p-7"
+            >
+              <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-accent-subtle text-accent">
+                <card.Icon size={20} aria-hidden="true" />
+              </div>
+              <h3 className="mb-2 font-heading text-[20px] font-bold tracking-tight">{t(card.titleKey)}</h3>
+              <p className="mb-5 flex-1 text-sm leading-relaxed text-text-secondary">{t(card.bodyKey)}</p>
+              <Link
+                to={card.link.to}
+                onClick={() => trackEvent('home:service-card', { card: card.n })}
+                className="inline-flex items-center gap-1.5 text-[13px] font-semibold text-accent transition-colors hover:text-accent-hover"
+              >
+                {t(card.link.labelKey)} <ArrowRight size={14} aria-hidden="true" />
+              </Link>
+            </motion.article>
+          ))}
+        </motion.div>
+
+        <div className="mt-8 flex justify-center">
+          <Link
+            to={paths.contact}
+            onClick={() => trackEvent('home:services-cta')}
+            className="inline-flex items-center gap-2 rounded-[10px] border border-border px-7 py-3.5 text-[15px] font-semibold text-text-primary transition-all hover:border-border-hover hover:bg-bg-tertiary"
+          >
+            {t('home_services_cta')}
+          </Link>
+        </div>
       </section>
 
       {/* ── Stack ── */}

@@ -16,13 +16,13 @@ export const es = {
   hero_proof_saas: 'años en SaaS B2B',
   hero_cta_projects: 'Ver lo que he construido',
   hero_cta_contact: 'Hablemos',
-  availability: 'Abierto a ofertas · remoto o híbrido desde Mallorca',
+  availability: 'Abierto a ofertas y a proyectos · remoto o híbrido desde Mallorca',
 
   // Home: Projects section
   home_projects_label: 'Proyectos',
   home_projects_heading: 'Desplegado, monitorizado, mantenido',
   home_projects_desc:
-    'Cada uno de estos proyectos está desplegado, con usuarios reales, CI/CD y monitorización.',
+    'Cada uno de estos proyectos está en producción, con sus tests, CI/CD, staging y monitorización.',
   home_projects_case_study: 'Ver caso de estudio',
   home_projects_visit: 'Visitar',
   // Home: How I work — four habits, each linked to the page that proves it
@@ -46,6 +46,25 @@ export const es = {
     'Modelos de voz y visión self-hosted en GPU propia, agentes con aprobación humana y trazabilidad, y un harness de guardias para el propio asistente.',
   home_how_4_link: 'Ver dcompany',
   home_how_4_link_alt: 'Ver dinventory',
+
+  // Home: Services — what a team or a business can hire, each linked to its proof
+  home_services_label: 'Servicios',
+  home_services_heading: 'Qué puedo hacer por tu equipo o negocio',
+  home_services_desc:
+    'Disponible para incorporarme a un equipo o para proyectos con alcance y precio cerrados. Tres cosas que ya hago en producción.',
+  home_services_1_title: 'Integración de IA en tu producto',
+  home_services_1_body:
+    'Agentes, RAG, servidores MCP y automatizaciones con Claude dentro de un producto que ya existe, con aprobación humana en lo delicado y registro de cada acción.',
+  home_services_1_link: 'Ver dcompany, mi plataforma de agentes',
+  home_services_2_title: 'Full-stack TypeScript a precio cerrado',
+  home_services_2_body:
+    'Funcionalidades nuevas, migraciones y rendimiento en React, Next.js y Node.js: alcance y precio acordados antes de empezar, y entregado con sus tests.',
+  home_services_2_link: 'Ver mi experiencia',
+  home_services_3_title: 'Automatización para pymes',
+  home_services_3_body:
+    'Incidencias, documentos y notas de voz convertidos en datos: del email o del audio al registro actualizado, con transcripción en infraestructura propia.',
+  home_services_3_link: 'Ver la plataforma',
+  home_services_cta: 'Cuéntame tu caso',
 
   // Home: Stack
   home_stack_label: 'Stack',
@@ -78,35 +97,77 @@ export const es = {
   // About
   about_title: 'Sobre mí',
   about_bio_p1:
-    'Soy ingeniero full-stack en Storaia, un SaaS de fashion-tech para el canal de la moda europea. Trabajo en todo el producto, del backend a la interfaz, con Next.js, NestJS y TypeScript.',
+    'Soy desarrollador full-stack con TypeScript, React y Node.js. Durante más de tres años trabajé en una plataforma SaaS B2B de moda con más de veinte marcas: fui responsable del frontend de sus dos portales y, después, parte del equipo que la reconstruyó desde cero como plataforma full-stack en AWS (Next.js, NestJS, PostgreSQL), donde construí su asistente de IA.',
   about_bio_p2:
-    'Fuera del trabajo construyo y opero {{apps}} aplicaciones propias en producción ({{publicApps}} públicas) — desde un sistema de autenticación multi-tenant hasta una plataforma de agentes de IA — sobre una infraestructura que también administro yo. No son ejercicios: tienen usuarios reales, CI/CD, staging, monitorización y despliegue automático.',
+    'En paralelo diseño, construyo y opero en solitario {{apps}} aplicaciones en producción ({{publicApps}} públicas) — entre ellas una plataforma de agentes de IA multi-tenant, un servicio de autenticación passwordless y una app publicada en Google Play — sobre una infraestructura que también administro yo. No son ejercicios: cada una tiene sus tests, CI/CD, staging, monitorización y despliegue automático.',
   about_bio_p3:
     'Lo que más me motiva es llevar una idea de cero a un producto que funciona, y mantenerlo funcionando. Uso IA — Claude Code en el día a día y modelos self-hosted en GPU propia — como parte del proceso de ingeniería, con los mismos tests y gates que el resto del código.',
   about_role: 'Senior Full-Stack Engineer',
   about_location: 'Mallorca, España',
   about_experience: 'Experiencia',
   about_tools: 'Herramientas',
+  about_tools_languages: 'Lenguajes',
   about_tools_frontend: 'Frontend',
   about_tools_backend: 'Backend',
   about_tools_platform: 'Plataforma y DevOps',
   about_tools_ai: 'IA e inferencia',
   about_tools_quality: 'Calidad',
+  about_tools_security: 'Seguridad',
+  about_education: 'Formación',
+  about_languages: 'Idiomas',
+  about_languages_list: 'Español (nativo) · Catalán (profesional) · Inglés (técnico: lectura y escritura)',
 
-  // Experience
-  exp_storaia_role: 'Full-Stack Engineer',
-  exp_storaia_company: 'Storaia',
-  exp_storaia_period: 'Jul 2023 — Presente',
-  exp_storaia_desc:
-    'Storaia es un SaaS de fashion-tech para el canal de la moda europea: una plataforma central de catálogo, pedidos, precios y datos de sell-out para marcas, tiendas multimarca y agentes comerciales, conectada con más de 40 sistemas (e-commerce, ERP, TPV). Next.js + NestJS + TypeScript, tests con Jest.',
-  exp_palmira_role: 'Full-Stack Developer',
-  exp_palmira_company: 'Palmira',
-  exp_palmira_period: 'Jun 2021 — Jun 2023',
-  exp_palmira_desc: 'Apps móviles y web con React Native, Node.js y MongoDB.',
-  exp_assembler_role: 'Máster en Full-Stack Development',
-  exp_assembler_company: 'Assembler Institute of Technology',
-  exp_assembler_period: 'Oct 2022 — May 2023',
-  exp_assembler_desc: '+1200 horas, 30+ proyectos. MERN stack, metodologías ágiles.',
+  // Experience — the same entries, dates and wording as the résumé sent to companies.
+  // Figures of the own-projects entry arrive from experienceVars() in config/facts.ts.
+  exp_fashion_title: 'Hub4Retail → Storaia',
+  exp_fashion_period: 'Jul 2023 — Oct 2026 · Remoto (Barcelona)',
+  exp_fashion_context:
+    'Plataforma SaaS B2B para el wholesale de moda que conecta marcas y tiendas multimarca a partir de sus datos de catálogo, ventas y stock, con más de veinte marcas (Lacoste, Levi’s, Camper, Ecoalf). Misma empresa, equipo y producto en dos etapas: la plataforma original y su reconstrucción desde cero.',
+  exp_hub4retail_role: 'Frontend Developer · Hub4Retail',
+  exp_hub4retail_period: '2023 — 2026',
+  exp_hub4retail_1:
+    'Responsable del frontend de los dos portales de la plataforma (marca y multimarca) desde el primer día: autor de más del 90 % de los commits de ambos, más de 2.000.',
+  exp_hub4retail_2:
+    'Catálogo con buscador, filtros y descarga; multimedia de producto; clientes, puntos de venta y agentes comerciales; dashboards.',
+  exp_hub4retail_3:
+    'Integración de datos: importación de ventas CSV y Excel con mapeo de campos que lanza el ETL, conectores con Shopify y SFTP, matching de ventas (sell-out), stock e inventario multitienda.',
+  exp_hub4retail_4:
+    'Migración de los dos portales de Create React App a Vite, React 19 y Ant Design 6, con el estado tipado de punta a punta; TypeScript, SCSS, Auth0, i18n en 4 idiomas, Vitest.',
+  exp_storaia_role: 'Full-Stack Developer · Storaia',
+  exp_storaia_period: '2026',
+  exp_storaia_1:
+    'Participé en la reconstrucción de la plataforma desde cero, del monorepo a su infraestructura: 5 portales (marca, multimarca, agentes, partners y administración), 255 pantallas y 37 módulos de backend.',
+  exp_storaia_2:
+    'Diseño y construcción del asistente de IA de la plataforma (AWS Bedrock, Claude), que explica cada pantalla y ejecuta acciones, y del módulo de intercambio EDI con grandes grupos del sector.',
+  exp_storaia_3:
+    'Next.js 15, React 19, Tailwind y librería de componentes propia; NestJS, PostgreSQL (Prisma), Redis y Socket.IO; i18n en 6 idiomas.',
+  exp_storaia_4:
+    'Infraestructura como código en AWS con Terraform (ECS Fargate, Lambda, Cognito, SES, CloudFront) y CI/CD con GitHub Actions; desarrollo asistido por agentes de IA con más de 1.100 ficheros de tests automatizados.',
+  exp_own_title: 'Software Developer',
+  exp_own_org: 'Proyectos propios',
+  exp_own_period: '2019 — Actualidad',
+  exp_own_1:
+    '{{apps}} aplicaciones en producción ({{publicApps}} públicas) diseñadas, construidas, desplegadas y operadas en solitario, con más de {{tests}} tests automatizados.',
+  exp_own_2:
+    'Infraestructura propia: clúster Proxmox de {{nodes}} nodos en alta disponibilidad con réplicas ZFS, {{lxc}} contenedores y {{vms}} máquinas virtuales con copias en Proxmox Backup Server, firewalls OPNsense redundantes, CI/CD con {{workflows}} workflows en {{repos}} repositorios, y Prometheus, Loki y Grafana con {{alertRules}} reglas de alerta.',
+  exp_own_3:
+    'IA self-hosted en GPU propia: Whisper, pyannote, Qwen con llama.cpp, embeddings y reranker; RAG híbrido (léxico + embeddings + reranking) en producción.',
+  exp_own_4:
+    'Desarrollo diario con Claude Code y un harness propio (guardias, hooks y memoria), y servidores MCP propios.',
+  exp_palmira_title: 'Full-Stack Developer',
+  exp_palmira_org: 'Palmira App',
+  exp_palmira_period: 'Feb 2023 — Jun 2023',
+  exp_palmira_1:
+    'App para mejorar la vida de personas con demencia y alzhéimer, de la concepción a la implementación: React Native, TypeScript, Node.js, MongoDB y Jest. El proyecto no continuó por falta de financiación.',
+  exp_earlier_title: 'Trayectoria anterior',
+  exp_earlier_period: '2006 — 2022',
+  exp_earlier_context:
+    'Encargado de supermercado en Grupo IFA, de dependiente a encargado (2010 – 2017), y capataz de construcción.',
+
+  // Education
+  edu_master: 'Máster en Desarrollo de Software (Full Stack)',
+  edu_daw: 'Ciclo de FP · Desarrollo de Aplicaciones Web (DAW)',
+  edu_web_tools: 'Ciclo de FP · Herramientas Web',
 
   // Contact
   contact_title: 'Contacto',
@@ -356,7 +417,7 @@ export const es = {
   seo_desc_home:
     'Portfolio de David T. Pizarro Frick, ingeniero full-stack senior en Mallorca. Construyo y opero productos web de la idea a producción, con CI/CD, staging y monitorización.',
   seo_desc_projects:
-    'Las aplicaciones que he construido y mantengo en producción: autenticación, almacenamiento de archivos, listas de la compra, una plataforma de agentes de IA y más, cada una con su caso de estudio.',
+    'Las aplicaciones que he construido y mantengo en producción: autenticación, almacenamiento de archivos, notas colaborativas, una plataforma de agentes de IA y más, cada una con su caso de estudio.',
   seo_desc_about:
     'Ingeniero full-stack senior con años en SaaS B2B: experiencia, herramientas y forma de trabajar, desde Mallorca.',
   seo_desc_contact:
