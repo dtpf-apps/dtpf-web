@@ -4,11 +4,11 @@
     "public": 8
   },
   "dauthTenants": 7,
-  "generatedAt": "2026-12-09",
+  "generatedAt": "2026-12-10",
   "platform": {
     "backup": {
       "datastores": 3,
-      "usedBytes": 2989817262080
+      "usedBytes": 2996350210048
     },
     "ci": {
       "forges": 2,
@@ -161,8 +161,8 @@
       "tests": {
         "backend": 72,
         "e2e": 62,
-        "frontend": 481,
-        "total": 615
+        "frontend": 501,
+        "total": 635
       },
       "versions": {
         "express": 5,
@@ -196,7 +196,7 @@
   "saasSince": "2023-07-01",
   "saasUntil": "2026-10-31",
   "tests": {
-    "total": 117823
+    "total": 117843
   },
-  "testsMeasuredAt": "2026-12-09T13:14:23.803Z"
+  "testsMeasuredAt": "2026-12-10T09:19:44.220Z"
 }
