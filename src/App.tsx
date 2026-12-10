@@ -10,8 +10,10 @@ import { apiUrl } from 'api/utils/config';
 import StagingBadge from 'views/components/StagingBadge';
 import { initAnalytics } from 'utils/analytics';
 import useSWUpdate from 'hooks/useSWUpdate';
+import { skipAnimationsWithoutWebAnimations } from 'utils/motionSupport';
 
 initErrorTracking(apiUrl('/client-errors'));
+skipAnimationsWithoutWebAnimations();
 
 export default function App() {
   useSWUpdate();

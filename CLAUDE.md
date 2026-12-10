@@ -66,6 +66,7 @@ test/
 │   ├── i18n.test.ts                  # key parity, accents, placeholders, <html lang> sync
 │   ├── isStaging.test.ts
 │   ├── lazyWithRetry.test.tsx        # one reload per stale chunk (three browser wordings), then the error boundary; the marker survives a chunk that loads and expires by age; no reload without sessionStorage
+│   ├── motionSupport.test.ts         # animations skipped only where KeyframeEffect is missing
 │   ├── removePrerendered.test.ts     # build-time head tags removed before React renders
 │   └── storage.test.ts               # a localStorage that throws never breaks the page
 ├── hooks/
@@ -188,6 +189,8 @@ Framer Motion throughout (`MotionConfig reducedMotion="user"` in App; shared var
 - `whileInView` scroll reveals with stagger for projects and stack sections
 - Mobile menu overlay with staggered nav links
 
+Framer Motion constructs `KeyframeEffect` without checking for it, so an engine without the Web Animations API (headless agent browsers) threw `KeyframeEffect is not defined` on every reveal and each one paged. `skipAnimationsWithoutWebAnimations()` (`src/utils/motionSupport.ts`, called once from `App`) sets `MotionGlobalConfig.skipAnimations` there: every element is at its final state at once, and browsers that have the API are untouched.
+
 ### Offline Support / PWA
 
 PWA via `vite-plugin-pwa` with `injectManifest` strategy. Service worker in `src/service-worker.ts` (precache, navigation fallback to the shell for paths without a file extension, a small image cache), registered on `load` in production builds only by `src/serviceWorkerRegistration.ts`, which never reloads the page itself. Workbox 7 for precaching. Updates are **silent** (no banner/toast): the build emits `version.json` (`versionFilePlugin` in `vite.config.ts`); the `useSWUpdate` hook polls it (every 30s + on window focus, prod only) and, when `buildTime` differs from the running build, unregisters the SW + clears caches and applies the update on the next same-origin navigation click or tab re-focus — never mid-interaction — tracking `pwa:silent-update`.
@@ -229,6 +232,7 @@ src/
 │   ├── i18n.ts                  # i18next config (language from the URL)
 │   ├── isStaging.ts             # dev.* hostname detection
 │   ├── lazyWithRetry.ts         # React.lazy with one reload retry on chunk errors
+│   ├── motionSupport.ts         # Skips Framer Motion animations in an engine without KeyframeEffect
 │   ├── removePrerendered.ts     # Strips the build-time head tags before createRoot
 │   └── storage.ts               # STORAGE_KEYS + localStorage access that never throws
 ├── views/
