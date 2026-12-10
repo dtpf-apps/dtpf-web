@@ -1,6 +1,6 @@
 {
   "name": "dtpf-web",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "description": "Frontend of dtpf.es, the personal portfolio of David T. Pizarro Frick",
   "author": "David T. Pizarro Frick",
   "license": "MIT",
@@ -14,12 +14,12 @@
   "engines": {
     "node": ">=24"
   },
-  "packageManager": "pnpm@12.26.0",
+  "packageManager": "pnpm@12.28.0",
   "dependencies": {
     "@tailwindcss/vite": "^4.3.5",
-    "framer-motion": "^15.0.1",
+    "framer-motion": "^15.0.2",
     "i18next": "^27.2.11",
-    "lucide-react": "^1.88.0",
+    "lucide-react": "^1.89.0",
     "react": "~19.3.1",
     "react-dom": "~19.3.1",
     "react-i18next": "^18.0.3",
@@ -74,11 +74,11 @@
     "@vitejs/plugin-react-swc": "~4.3.3",
     "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.97.0",
     "playwright": "1.65.2",
     "prettier": "^3.10.2",
     "typescript": "~7.0.2",
-    "vite": "~8.4.1",
+    "vite": "~8.4.2",
     "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2",
     "workbox-build": "^7.4.1",
