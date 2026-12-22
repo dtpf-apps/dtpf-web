@@ -3,17 +3,17 @@
     "production": 13,
     "public": 8
   },
-  "dauthTenants": 7,
-  "generatedAt": "2026-12-10",
+  "dauthTenants": 9,
+  "generatedAt": "2026-12-22",
   "platform": {
     "backup": {
       "datastores": 3,
-      "usedBytes": 2996350210048
+      "usedBytes": 2985383088128
     },
     "ci": {
       "forges": 2,
       "repos": 23,
-      "workflows": 41
+      "workflows": 42
     },
     "guests": {
       "lxc": 46,
@@ -21,7 +21,7 @@
     },
     "guestsWithoutBackup": 0,
     "monitoring": {
-      "alertRules": 88,
+      "alertRules": 95,
       "jobs": 23,
       "probes": 33,
       "targets": 65
@@ -33,15 +33,15 @@
     "airam": {
       "ci": "Gitea Actions",
       "tests": {
-        "backend": 1461,
-        "e2e": 59,
-        "frontend": 1651,
-        "total": 3171
+        "backend": 1472,
+        "e2e": 74,
+        "frontend": 1672,
+        "total": 3218
       },
       "versions": {
         "express": 5,
         "mongodb": 8,
-        "node": 24,
+        "node": 26,
         "react": 19,
         "tailwind": 4,
         "typescript": 7,
@@ -51,14 +51,14 @@
     "audity": {
       "ci": "GitHub Actions",
       "tests": {
-        "backend": 258,
-        "frontend": 291,
-        "total": 549
+        "backend": 327,
+        "frontend": 315,
+        "total": 642
       },
       "versions": {
         "express": 5,
         "mongodb": 8,
-        "node": 24,
+        "node": 26,
         "react": 19,
         "typescript": 7,
         "vite": 8
@@ -67,15 +67,15 @@
     "dalist": {
       "ci": "GitHub Actions",
       "tests": {
-        "backend": 2821,
-        "e2e": 189,
-        "frontend": 3269,
-        "total": 6279
+        "backend": 2914,
+        "e2e": 321,
+        "frontend": 3300,
+        "total": 6535
       },
       "versions": {
         "express": 5,
         "mongodb": 8,
-        "node": 24,
+        "node": 26,
         "react": 19,
         "tailwind": 4,
         "typescript": 7,
@@ -85,16 +85,16 @@
     "dauth": {
       "ci": "GitHub Actions",
       "tests": {
-        "backend": 1648,
-        "e2e": 395,
-        "frontend": 1775,
-        "packages": 624,
-        "total": 4442
+        "backend": 1999,
+        "e2e": 447,
+        "frontend": 2259,
+        "packages": 577,
+        "total": 5282
       },
       "versions": {
         "express": 5,
         "mongodb": 8,
-        "node": 24,
+        "node": 26,
         "react": 19,
         "tailwind": 4,
         "typescript": 6,
@@ -103,17 +103,17 @@
     },
     "dcompany": {
       "ci": "GitHub Actions",
-      "mcpTools": 285,
+      "mcpTools": 286,
       "tests": {
-        "backend": 40897,
-        "frontend": 31004,
-        "packages": 3445,
-        "total": 75346
+        "backend": 41479,
+        "frontend": 31194,
+        "packages": 4159,
+        "total": 76832
       },
       "versions": {
         "express": 5,
         "mongodb": 8,
-        "node": 24,
+        "node": 26,
         "react": 19,
         "tailwind": 4,
         "typescript": 6,
@@ -123,15 +123,15 @@
     "dinventory": {
       "ci": "Gitea Actions",
       "tests": {
-        "backend": 574,
-        "e2e": 129,
-        "frontend": 1076,
-        "total": 1779
+        "backend": 582,
+        "e2e": 142,
+        "frontend": 1110,
+        "total": 1834
       },
       "versions": {
         "express": 5,
         "mongodb": 8,
-        "node": 24,
+        "node": 26,
         "react": 19,
         "tailwind": 4,
         "typescript": 7,
@@ -141,15 +141,15 @@
     "dstash": {
       "ci": "GitHub Actions",
       "tests": {
-        "backend": 1504,
-        "e2e": 289,
-        "frontend": 3050,
-        "total": 4843
+        "backend": 1503,
+        "e2e": 293,
+        "frontend": 2958,
+        "total": 4754
       },
       "versions": {
         "express": 5,
         "mongodb": 8,
-        "node": 24,
+        "node": 26,
         "react": 19,
         "tailwind": 4,
         "typescript": 7,
@@ -161,13 +161,13 @@
       "tests": {
         "backend": 72,
         "e2e": 62,
-        "frontend": 501,
-        "total": 635
+        "frontend": 503,
+        "total": 637
       },
       "versions": {
         "express": 5,
         "mongodb": 8,
-        "node": 24,
+        "node": 26,
         "react": 19,
         "tailwind": 4,
         "typescript": 7,
@@ -177,15 +177,15 @@
     "dwealth": {
       "ci": "Gitea Actions",
       "tests": {
-        "backend": 5479,
-        "e2e": 361,
-        "frontend": 5385,
-        "total": 11225
+        "backend": 5619,
+        "e2e": 372,
+        "frontend": 5436,
+        "total": 11427
       },
       "versions": {
         "express": 5,
         "mongodb": 8,
-        "node": 24,
+        "node": 26,
         "react": 19,
         "tailwind": 4,
         "typescript": 7,
@@ -196,7 +196,7 @@
   "saasSince": "2023-07-01",
   "saasUntil": "2026-10-31",
   "tests": {
-    "total": 117843
+    "total": 121900
   },
-  "testsMeasuredAt": "2026-12-10T09:19:44.220Z"
+  "testsMeasuredAt": "2026-12-21T13:49:37.178Z"
 }
