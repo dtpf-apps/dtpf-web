@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { renderWithProviders } from '../helpers/renderWithProviders';
 import Contact from '../../src/views/pages/Contact';
 import { trackEvent } from '../../src/utils/analytics';
+import { reportShownFailure } from '../../src/utils/errorTracking';
 
 vi.mock('../../src/utils/analytics', () => ({
   trackEvent: vi.fn(),
@@ -11,6 +12,7 @@ vi.mock('../../src/utils/analytics', () => ({
 }));
 
 vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
+vi.mock('../../src/utils/errorTracking', () => ({ reportShownFailure: vi.fn() }));
 
 const GENERIC_ERROR = 'Error sending. Please try again.';
 
@@ -175,6 +177,30 @@ describe('Contact', () => {
 
       await waitFor(() => expect(toast.error).toHaveBeenCalledWith(GENERIC_ERROR));
       expect(trackEvent).toHaveBeenCalledWith('contact:error', { status: 'network' });
+    });
+
+    // Whoever could not write has no other way to tell.
+    it.each([
+      [
+        'the API refused it',
+        () => Promise.resolve(jsonResponse(false, 503, { code: 'service_unavailable' })),
+        503,
+      ],
+      ['nothing answered', () => Promise.reject(new TypeError('Failed to fetch')), 0],
+    ])('tells the server what was read when %s', async (_name, answer, status) => {
+      const user = userEvent.setup();
+      mockFetch.mockImplementationOnce(answer);
+      renderWithProviders(<Contact />);
+
+      await fillAndSubmit(user);
+
+      await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
+      const [read] = vi.mocked(toast.error).mock.calls[0];
+      expect(reportShownFailure).toHaveBeenCalledExactlyOnceWith(read, {
+        method: 'POST',
+        path: '/api/v1/contact-me',
+        status,
+      });
     });
 
     it('says the request timed out when it was aborted', async () => {

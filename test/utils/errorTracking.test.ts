@@ -126,14 +126,30 @@ describe('errorTracking', () => {
       expect(body.stack.length).toBe(2000);
     });
 
-    it('includes url, userAgent, and timestamp', () => {
+    it('says which page, browser and version, and nothing of what the address carried', () => {
+      window.history.replaceState(null, '', '/contact?email=ana@example.com#form');
       errorTracking.initErrorTracking('https://api.test.com');
       errorTracking.reportError(new Error('meta'));
       vi.advanceTimersByTime(2000);
+      window.history.replaceState(null, '', '/');
       const body = JSON.parse((global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].body);
-      expect(body.url).toBeDefined();
-      expect(body.userAgent).toBeDefined();
+      expect(body.url).toBe(`${window.location.origin}/contact`);
+      expect(body.userAgent).toBe(navigator.userAgent.slice(0, 200));
+      expect(body.version).toMatch(/^\d+\.\d+\.\d+$/);
       expect(typeof body.timestamp).toBe('number');
+    });
+
+    it('carries the request behind a failure somebody read', () => {
+      const failed = { method: 'POST', path: '/api/v1/contact-me', status: 503 };
+      errorTracking.initErrorTracking('https://api.test.com');
+      errorTracking.reportShownFailure('Error sending. Please try again.', failed);
+      vi.advanceTimersByTime(2000);
+      const body = JSON.parse((global.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1].body);
+      expect(body).toMatchObject({
+        message: 'Error sending. Please try again.',
+        source: 'shown-failure',
+        failed,
+      });
     });
   });
 

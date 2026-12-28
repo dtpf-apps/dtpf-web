@@ -68,6 +68,7 @@ test/
 │   ├── lazyWithRetry.test.tsx        # one reload per stale chunk (three browser wordings), then the error boundary; the marker survives a chunk that loads and expires by age; no reload without sessionStorage
 │   ├── motionSupport.test.ts         # animations skipped only where KeyframeEffect is missing
 │   ├── removePrerendered.test.ts     # build-time head tags removed before React renders
+│   ├── startReporting.test.ts        # first to run in a real build
 │   └── storage.test.ts               # a localStorage that throws never breaks the page
 ├── hooks/
 │   └── useSWUpdate.test.tsx          # version.json polling, update applied on a same-origin link or on return to the tab, never with a dialog open
@@ -176,8 +177,8 @@ The contact form includes:
 
 ### Analytics & Error Tracking
 
-- `src/utils/analytics.ts` — Umami (analytics.dtpf.es) with separate website IDs for dtpf.es and dev.dtpf.es, injected on every visit from `App`. **No consent banner**: Umami sets no cookies and keeps no identifier in the browser, the IP is never stored (hashed with the user agent and a rotating salt), so the site declares it instead of asking — a footer line ("cookieless analytics with Umami · privacy policy") and the "Analítica web" section of `/privacy-policy`. Any change that makes the analytics identify people brings the consent question back. **The tracker records page views and web vitals itself** (auto-track on, `data-performance`): the app only calls `trackEvent`, and events fired before the script loads wait in a capped queue. Never send a custom event on every page load — Umami counts a visit with any custom event as engaged, and a hand-sent `perf:page-load` held the bounce rate at 0%. `data-performance` does nothing with `data-auto-track="false"`: the tracker starts its vitals observer inside the auto-track startup.
-- `src/utils/errorTracking.ts` — `window` error/unhandledrejection listeners, dedup per page load, 2 s batching, `POST /api/v1/client-errors` with `keepalive`, flush on `pagehide` (not `beforeunload`, which keeps a page out of the back/forward cache). `src/ErrorBoundary.tsx` reports render errors and shows a fallback with a Reload button. It has two halves: the router catches what a page throws while rendering, so a page crash never reaches the class boundary in `App` — `RouteErrorFallback` is the layout route's `errorElement` in `router.tsx`, and the class boundary covers everything outside the router.
+- `src/utils/analytics.ts` — Umami (analytics.dtpf.es) with separate website IDs for dtpf.es and dev.dtpf.es, injected on every visit from `App`. **No consent banner**: Umami sets no cookies and keeps no identifier in the browser, the IP is never stored (hashed with the user agent and a rotating salt), so the site declares it instead of asking — a footer line ("cookieless analytics with Umami · privacy policy") and the "Analítica web" section of `/privacy-policy`. Any change that makes the analytics identify people brings the consent question back. **The tracker records page views and web vitals itself** (auto-track on, `data-performance`): the app only calls `trackEvent`, and events fired before the script loads wait in a capped queue. Never send a custom event on every page load — Umami counts a visit with any custom event as engaged, and the bounce rate reads 0%. `data-performance` does nothing with `data-auto-track="false"`.
+- `src/utils/errorTracking.ts` — `window` error/unhandledrejection listeners, 2 s batches to `POST /api/v1/client-errors`, flush on `pagehide` (not `beforeunload`, which keeps a page out of the back/forward cache). `startReporting.ts` turns it on before any other file runs. **Every failure the site tells a visitor goes through `reportShownFailure` too** (today, the contact form). A page that throws while rendering is caught by the router (`RouteErrorFallback`, the layout route's `errorElement`), the rest by `src/ErrorBoundary.tsx`.
 - `views/components/StagingBadge.tsx` — fixed "Staging" pill when the hostname starts with `dev.`/`dev-` (`utils/isStaging.ts`).
 
 ### Animations
@@ -234,6 +235,7 @@ src/
 │   ├── lazyWithRetry.ts         # React.lazy with one reload retry on chunk errors
 │   ├── motionSupport.ts         # Skips Framer Motion animations in an engine without KeyframeEffect
 │   ├── removePrerendered.ts     # Strips the build-time head tags before createRoot
+│   ├── startReporting.ts        # First import of main.tsx: error reports on
 │   └── storage.ts               # STORAGE_KEYS + localStorage access that never throws
 ├── views/
 │   ├── layouts/PortfolioLayout.tsx  # Header + page transitions + footer; syncs i18n to the URL, saved-language redirect

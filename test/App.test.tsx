@@ -7,7 +7,6 @@ vi.mock('../src/utils/analytics', () => ({
   trackEvent: vi.fn(),
 }));
 vi.mock('../src/hooks/useSWUpdate', () => ({ default: vi.fn() }));
-vi.mock('../src/utils/errorTracking', () => ({ initErrorTracking: vi.fn() }));
 
 describe('App', () => {
   it('starts Umami on every visit, with no consent gate in front of it', async () => {

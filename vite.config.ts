@@ -95,6 +95,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id: string) {
+          // A file of its own, so that it runs before the ones below: inside the entry it would run after
+          // all of them, and an error in any of those would be a blank page nobody was told about.
+          if (id.endsWith('/utils/startReporting.ts')) return 'reporting';
           if (id.includes('framer-motion')) return 'framer-motion';
           if (id.includes('react-dom') || id.includes('react-router') || id.includes('/react/'))
             return 'react-vendor';

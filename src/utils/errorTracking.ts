@@ -1,4 +1,13 @@
-type ErrorSource = 'error-boundary' | 'unhandled-error' | 'unhandled-rejection';
+declare const __APP_VERSION__: string;
+
+type ErrorSource = 'error-boundary' | 'unhandled-error' | 'unhandled-rejection' | 'shown-failure';
+
+interface FailedRequest {
+  method: string;
+  path: string;
+  /** 0 when there was no answer. */
+  status: number;
+}
 
 interface ClientError {
   message: string;
@@ -7,6 +16,8 @@ interface ClientError {
   url: string;
   userAgent: string;
   timestamp: number;
+  version: string;
+  failed?: FailedRequest;
 }
 
 let endpoint = '';
@@ -51,7 +62,15 @@ export function reportError(error: Error, source: ErrorSource = 'error-boundary'
   });
 }
 
-function report(partial: { message: string; stack?: string; source: ErrorSource }): void {
+/**
+ * A failure the site told somebody. Nothing broke, so no listener sees it, and whoever could not send a
+ * message has no other way to say so.
+ */
+export function reportShownFailure(message: string, failed: FailedRequest): void {
+  report({ message, source: 'shown-failure', failed });
+}
+
+function report(partial: Pick<ClientError, 'message' | 'stack' | 'source' | 'failed'>): void {
   if (!initialized) return;
 
   // The same error is reported once per page load.
@@ -63,9 +82,12 @@ function report(partial: { message: string; stack?: string; source: ErrorSource 
     message: partial.message.slice(0, 500),
     stack: partial.stack?.slice(0, 2000),
     source: partial.source,
-    url: window.location.href,
+    // Neither the query nor the fragment: they can carry whatever the link that brought them did.
+    url: window.location.origin + window.location.pathname,
     userAgent: navigator.userAgent.slice(0, 200),
     timestamp: Date.now(),
+    version: __APP_VERSION__,
+    failed: partial.failed,
   });
 
   // A burst of errors (one failure cascading) leaves in one flush two seconds later.

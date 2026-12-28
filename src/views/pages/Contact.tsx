@@ -9,6 +9,7 @@ import { Send } from 'lucide-react';
 import { apiUrl } from 'api/utils/config';
 import { AUTHOR, displayUrl } from 'config/site';
 import { trackEvent } from 'utils/analytics';
+import { reportShownFailure } from 'utils/errorTracking';
 
 // dtpf-api's limits (CONTACT_LIMITS and MAX_LINKS in its contact schema and controller). The
 // browser stops the obvious cases before a round trip; the API stays the authority.
@@ -124,6 +125,11 @@ export default function Contact() {
     const form = e.currentTarget;
     const data = new FormData(form);
 
+    const fail = (text: string, status: number) => {
+      toast.error(text);
+      reportShownFailure(text, { method: 'POST', path: apiUrl('/contact-me'), status });
+    };
+
     trackEvent('contact:submit');
     setLoading(true);
 
@@ -145,7 +151,7 @@ export default function Contact() {
       });
       if (!res.ok) {
         const body: unknown = await res.json().catch(() => null);
-        toast.error(errorMessage(t, body));
+        fail(errorMessage(t, body), res.status);
         trackEvent('contact:error', { status: res.status });
         return;
       }
@@ -155,7 +161,7 @@ export default function Contact() {
       formShownAt.current = Date.now();
     } catch (err) {
       const timedOut = err instanceof DOMException && err.name === 'AbortError';
-      toast.error(t(timedOut ? 'contact_timeout' : 'contact_error'));
+      fail(t(timedOut ? 'contact_timeout' : 'contact_error'), 0);
       trackEvent('contact:error', { status: timedOut ? 'timeout' : 'network' });
     } finally {
       clearTimeout(timeoutId);

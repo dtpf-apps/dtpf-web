@@ -1,3 +1,5 @@
+// First: what breaks while the rest loads has to be reported too.
+import 'utils/startReporting';
 import { createRoot } from 'react-dom/client';
 import 'styles/portfolio.css';
 import 'utils/i18n';

@@ -96,6 +96,7 @@ src/
 │   ├── isStaging.ts                 # Staging hostname detection
 │   ├── lazyWithRetry.ts             # React.lazy with reload retry on chunk errors
 │   ├── removePrerendered.ts         # Drops build-time head tags before React renders them itself
+│   ├── startReporting.ts            # Turns the error reports on, before anything else loads
 │   └── storage.ts                   # localStorage keys and access that never throws
 ├── views/
 │   ├── layouts/PortfolioLayout.tsx   # Sticky header + AnimatePresence + footer
@@ -144,7 +145,7 @@ Progressive Web App via `vite-plugin-pwa` with `injectManifest` strategy. Workbo
 
 ## Analytics & Error Reporting
 
-Self-hosted Umami analytics (analytics.dtpf.es), loaded on every visit without a consent banner: Umami sets no cookies, keeps no identifier in the browser and never stores the IP address (it is hashed with the user agent and a rotating salt), so the site declares it in a footer line and in the privacy policy instead of asking. The Umami tracker records page views and web vitals itself; the app only sends custom events (`src/utils/analytics.ts`). Unhandled errors, promise rejections, and React render errors are deduplicated, batched, and reported to the backend at `POST /api/v1/client-errors` (`src/utils/errorTracking.ts` + `ErrorBoundary`).
+Self-hosted Umami analytics (analytics.dtpf.es), loaded on every visit without a consent banner: Umami sets no cookies, keeps no identifier in the browser and never stores the IP address (it is hashed with the user agent and a rotating salt), so the site declares it in a footer line and in the privacy policy instead of asking. The Umami tracker records page views and web vitals itself; the app only sends custom events (`src/utils/analytics.ts`). Unhandled errors, promise rejections, React render errors and every failure the contact form tells a visitor are deduplicated, batched, and reported to the backend at `POST /api/v1/client-errors` (`src/utils/errorTracking.ts` + `ErrorBoundary`), from before the rest of the site loads (`src/utils/startReporting.ts`).
 
 ## Testing
 
