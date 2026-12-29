@@ -329,7 +329,23 @@ async function inksInView(): Promise<Ink[] | null> {
     const { value, type } = el as HTMLInputElement;
     if (value === '' && el.matches('input, textarea') && !hasParts(type) && !el.hasAttribute('placeholder'))
       return [];
-    if (el.matches('input, textarea, select')) return [el.getBoundingClientRect().toJSON() as Box];
+    // A field without its edge, which the browser may paint a little differently in each of the two pictures:
+    // beside the few letters of a short answer, those points of a round corner would be the ones that decide.
+    if (el.matches('input, textarea, select')) {
+      const { left, top, right, bottom } = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      const curve =
+        0.3 * Math.min(parseFloat(style.borderTopLeftRadius), (right - left) / 2, (bottom - top) / 2);
+      const edge = (side: string) => parseFloat(style.getPropertyValue(`border-${side}-width`)) + curve + 1;
+      return [
+        {
+          left: left + edge('left'),
+          top: top + edge('top'),
+          right: right - edge('right'),
+          bottom: bottom - edge('bottom'),
+        },
+      ];
+    }
     const isWindow = getComputedStyle(el).backgroundClip === 'text';
     return (isWindow ? [el] : [...el.childNodes].filter((node) => node.nodeType === 3))
       .filter((node) => node.textContent?.trim())
@@ -364,11 +380,17 @@ async function inksInView(): Promise<Ink[] | null> {
       return isOver ? [box.toJSON() as Box] : [];
     });
 
-  // What an open menu is drawn over, its shadow included, is read once the menu has closed.
+  // What an open menu is drawn over, its shadow included, is read once the menu has closed. So is what lies
+  // under the panel of a button, an account's say, which is no menu by its role.
   const SHADOW = 24;
-  const menus = [...document.querySelectorAll('[role="menu"], [role="listbox"]')].filter(
-    (menu) => menu.checkVisibility() && [menu, menu.parentElement!].some(isLaidOver)
-  );
+  const panels = [...document.querySelectorAll('[aria-expanded="true"][aria-controls]')]
+    .flatMap((el) => el.getAttribute('aria-controls')!.split(/\s+/))
+    .flatMap((id) => document.getElementById(id) ?? [])
+    .filter(isLaidOver);
+  const menus = [...document.querySelectorAll('[role="menu"], [role="listbox"]')]
+    .filter((menu) => [menu, menu.parentElement!].some(isLaidOver))
+    .concat(panels)
+    .filter((menu) => menu.checkVisibility());
   const isUnderMenu = (el: Element, lines: Box[]) =>
     menus.some((menu) => {
       const box = menu.getBoundingClientRect();
@@ -468,6 +490,15 @@ function worstOf({ lines, colour, onTop, covers }: Ink, written: Picture, bare: 
   return read.sort((a, b) => a - b)[Math.floor(read.length * 0.05)]!;
 }
 
+/** What is open over the page, a menu say, goes after it a moment later, and may cover by then what was clear. */
+async function untilTheOpenFollows(): Promise<void> {
+  if (!document.querySelector('[aria-expanded="true"]')) return;
+  const frame = () => new Promise((drawn) => requestAnimationFrame(drawn));
+  await frame();
+  await frame();
+  await new Promise((moved) => setTimeout(moved, 20));
+}
+
 /**
  * 1.4.11: where a field is. One whose edge or ground can be made out only by who sees well is not there for
  * the rest. One that is drawn without any is told by the words in it.
@@ -495,7 +526,11 @@ async function faintEdges(page: Page): Promise<string[]> {
   const problems: string[] = [];
   let seen: Picture | null = null;
   for (let index = 0; index < count; index++) {
-    const field = await page.evaluate(placeOfField, index);
+    let field = await page.evaluate(placeOfField, index);
+    if (field.moved) {
+      await page.evaluate(untilTheOpenFollows);
+      field = { ...(await page.evaluate(placeOfField, index)), moved: true };
+    }
     if (field.moved || !seen) seen = await picture(page);
     if (field.isCovered) continue;
     const drawn = Math.max(1, ...field.boxes.map((box) => edgeContrast(box, seen!)));
@@ -677,6 +712,7 @@ async function keyboard(page: Page): Promise<string[]> {
     await page.keyboard.press(!isMenu ? 'Tab' : step === 0 ? 'Home' : 'ArrowDown');
     // The browser moves with Tab at once. What answers to an arrow is code, and it may leave it for a moment later.
     if (isMenu) await page.evaluate(() => new Promise((moved) => setTimeout(moved, 20)));
+    else await page.evaluate(untilTheOpenFollows);
     let stop = await page.evaluate(whereTheKeyboardIs);
     if (stop?.state === 'covered') {
       // What closes when the keyboard leaves it takes a moment to go.
@@ -828,12 +864,17 @@ function whereTheKeyboardIs(): Stop | null {
     }
     return false;
   };
+  // Of what does not fit in the window, a panel say, the part that is in it.
+  const inView = (from: number, to: number, room: number): [number, number] =>
+    to - from > room ? [Math.max(from, 0), Math.min(to, room)] : [from, to];
   const tops = [...drawn.getClientRects()]
-    .flatMap(({ left, top, width, height }) =>
-      [0.1, 0.5, 0.9].flatMap((x) =>
-        [0.1, 0.5, 0.9].map((y) => [left + width * x, top + height * y] as const)
-      )
-    )
+    .flatMap((box) => {
+      const [left, right] = inView(box.left, box.right, innerWidth);
+      const [top, bottom] = inView(box.top, box.bottom, innerHeight);
+      return [0.1, 0.5, 0.9].flatMap((x) =>
+        [0.1, 0.5, 0.9].map((y) => [left + (right - left) * x, top + (bottom - top) * y] as const)
+      );
+    })
     .filter(([x, y]) => x >= 0 && x < innerWidth && y >= 0 && y < innerHeight)
     .map(([x, y]) => document.elementFromPoint(x, y));
   const state = (): Stop['state'] => {

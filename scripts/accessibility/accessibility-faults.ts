@@ -39,6 +39,11 @@ const openMenuDownThePage = `<div style="height:1600px"></div>
     follow();
   </script>`;
 
+/** What a button opens and is no menu by its role: over the page, as the panel of an account, or in its place in it. */
+const openPanel = (place: string): string =>
+  `<button aria-label="Seven" aria-expanded="true" aria-controls="panel">Seven</button>
+  <div id="panel" style="${place};background:#fff;box-shadow:0 0 16px 4px #0009"><a href="#four">Four</a></div>`;
+
 /** Stops closer together than the bar over them is tall: going back, the browser leaves some of them under it. */
 const linksUnderABar = `<div style="position:sticky;top:0;height:70px;background:#fff">A bar</div>${Array.from(
   { length: 60 },
@@ -55,6 +60,11 @@ export const FAULTS: [name: string, fault: string, said: RegExp][] = [
     'a text too pale over a gradient',
     '<p style="color:#bbb;background:linear-gradient(#fff,#eee)">Hard to read</p>',
     /^color-contrast: <p style="color:#bbb/,
+  ],
+  [
+    'a text too pale beside what a button opens in the page itself',
+    `<p style="margin:0;color:#bbb;background:linear-gradient(#fff,#eee)">Hard to read</p>${openPanel('width:200px')}`,
+    /^color-contrast: <p style="margin:0;color:#bbb/,
   ],
   [
     'a text of the very colour that is behind it',
@@ -290,6 +300,10 @@ export const SOUND: [name: string, what: string][] = [
     '<p style="background:linear-gradient(#fff,#eee)"><input autofocus aria-label="Four" style="background:none;color:#111;outline-offset:-3px"></p>',
   ],
   [
+    'a field with little in it, whose round edge the browser paints again a little differently',
+    '<style>[data-a11y-bare] select { border-radius: 9px !important }</style><p style="background:linear-gradient(#fff,#eee)"><select aria-label="Four" style="appearance:none;width:90px;height:40px;border:1px solid #555;border-radius:8px;background:none;color:#111"><option>-</option></select></p>',
+  ],
+  [
     'a ring that a pseudo-element draws',
     '<style>.after { outline: none; position: relative } .after:focus-visible::after { content: ""; position: absolute; inset: -3px; border: 2px solid #00f }</style><button class="after">Four</button>',
   ],
@@ -304,6 +318,14 @@ export const SOUND: [name: string, what: string][] = [
   [
     'a card that can be moved, with the same ring as the link it is made of',
     '<div tabindex="0" role="group" aria-label="Four"><a href="#four" style="display:block">Four</a></div>',
+  ],
+  [
+    'a panel much taller than the window, come back to from its foot',
+    '<section tabindex="0" aria-label="Four" style="height:9000px;display:flex;align-items:end"><button>Five</button></section>',
+  ],
+  [
+    'a field under what the reader opened, which goes after it as the page moves',
+    '<button aria-expanded="true" aria-controls="over">Four</button><div style="height:1500px"></div><p id="at"><input aria-label="Five" style="width:200px;border:2px solid #111;background:#eee"></p><div id="over" style="position:fixed;left:0;top:-99px;width:260px;height:60px;background:#eee"></div><script>document.addEventListener("scroll", () => { over.style.top = `${at.getBoundingClientRect().top - 9}px`; })</script>',
   ],
   [
     'a small control half under a bar',
@@ -392,6 +414,10 @@ export const SOUND: [name: string, what: string][] = [
     'a text that an open menu covers in part, and its shadow with it',
     `<p style="position:fixed;top:180px;left:100px;margin:0;color:#737373;background:linear-gradient(#fff,#fff)">Words that go in under the menu</p>
     <style>[role=menu] { box-shadow: 0 0 16px 4px #0009 }</style>${openMenu('', { hides: false })}`,
+  ],
+  [
+    'a text that the panel of a button covers in part, and its shadow with it',
+    `<p style="position:fixed;top:180px;left:100px;margin:0;color:#737373;background:linear-gradient(#fff,#fff)">Words that go in under the panel</p>${openPanel('position:fixed;top:200px;left:20px;width:200px;height:80px')}`,
   ],
   [
     'an open menu that leaves the page in sight, over a part of a field',

@@ -93,6 +93,12 @@ describe.each([
   });
 });
 
+it('tells the browser which theme is on, for what it draws itself', () => {
+  expect(css).toMatch(/^html \{[^}]*color-scheme: dark;/m);
+  expect(css).toMatch(/^\.light \{[^}]*color-scheme: light;/m);
+  expect(css, 'on paper').toMatch(/^ {2}:root:root \{[^}]*color-scheme: light;/m);
+});
+
 describe('the instrument', () => {
   it('flags the light accent the site shipped until 0.6.23 (teal 600 on the light background)', () => {
     expect(contrast('#0d9488', light['bg-primary'])).toBeLessThan(AA_TEXT);

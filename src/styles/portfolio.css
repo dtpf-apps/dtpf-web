@@ -115,6 +115,7 @@
 
 /* Light mode */
 .light {
+  color-scheme: light;
   --color-bg-primary: #f8fafc;
   --color-bg-secondary: #ffffff;
   --color-bg-tertiary: #f1f5f9;
@@ -153,6 +154,8 @@
 
 /* Base styles */
 html {
+  /* What the browser draws itself (scroll bars, a filled-in field) follows the theme: `.light` says the other. */
+  color-scheme: dark;
   scroll-behavior: smooth;
   /* What a link or the keyboard brings to the top stops clear of the header, which stays there. */
   scroll-padding-top: 85px;
@@ -202,6 +205,8 @@ select:focus-visible {
 
 @media print {
   :root:root {
+    /* The browser paints the page's margins itself, and with the dark scheme it paints them dark. */
+    color-scheme: light;
     --color-bg-primary: #ffffff;
     --color-bg-secondary: #ffffff;
     --color-bg-tertiary: #f1f5f9;
