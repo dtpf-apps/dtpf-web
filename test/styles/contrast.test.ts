@@ -34,6 +34,15 @@ export function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+/** The colour seen where `top` is painted at `alpha` over `bottom`. */
+function over(top: string, bottom: string, alpha: number): string {
+  const channel = (hex: string, i: number) => parseInt(hex.slice(i, i + 2), 16);
+  return `#${[1, 3, 5]
+    .map((i) => Math.round(channel(top, i) * alpha + channel(bottom, i) * (1 - alpha)))
+    .map((value) => value.toString(16).padStart(2, '0'))
+    .join('')}`;
+}
+
 const AA_TEXT = 4.5;
 
 describe.each([
@@ -62,9 +71,25 @@ describe.each([
     ['on-accent', 'accent-hover'],
     ['text-secondary', 'bg-primary'],
     ['text-secondary', 'bg-surface'],
+    ['text-secondary', 'bg-tertiary'],
+    ['text-muted', 'bg-primary'],
+    ['text-muted', 'bg-secondary'],
+    ['text-muted', 'bg-surface'],
+    ['text-muted', 'bg-tertiary'],
+    ['success', 'bg-surface'],
     ['text-primary', 'bg-primary'],
   ])('%s on %s reads at AA for normal text', (fg, bg) => {
     expect(contrast(t[fg], t[bg])).toBeGreaterThanOrEqual(AA_TEXT);
+  });
+
+  // A status badge is its own colour over a 10 % tint of it, on a card or on the page.
+  it.each([
+    ['success', 'success', 'bg-surface'],
+    ['success', 'success', 'bg-primary'],
+    ['warm-text', 'warm', 'bg-surface'],
+    ['warm-text', 'warm', 'bg-primary'],
+  ])('%s reads at AA over a tint of %s on %s', (fg, tint, bg) => {
+    expect(contrast(t[fg], over(t[tint], t[bg], 0.1))).toBeGreaterThanOrEqual(AA_TEXT);
   });
 });
 

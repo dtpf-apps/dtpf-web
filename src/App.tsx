@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import { RouterProvider } from 'react-router';
 import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from 'contexts/theme/ThemeContext';
-import { Toaster } from 'sonner';
 import { router } from 'router/router';
 import ErrorBoundary from './ErrorBoundary';
 import StagingBadge from 'views/components/StagingBadge';
@@ -26,16 +25,6 @@ export default function App() {
       <MotionConfig reducedMotion="user">
         <ThemeProvider>
           <RouterProvider router={router} />
-          <Toaster
-            position="bottom-right"
-            toastOptions={{
-              style: {
-                background: 'var(--color-bg-surface)',
-                border: '1px solid var(--color-border)',
-                color: 'var(--color-text-primary)',
-              },
-            }}
-          />
           <StagingBadge />
         </ThemeProvider>
       </MotionConfig>

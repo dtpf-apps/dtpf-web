@@ -108,6 +108,11 @@ jobs:
       - name: Check pre-rendered output
         run: pnpm postbuild:check
 
+      # A step that runs out of time fails; a job that does ends as cancelled, and nobody is told.
+      - name: Accessibility of every page
+        timeout-minutes: 10
+        run: pnpm accessibility
+
       - name: Deploy to app server
         env:
           TARGET: ${{ steps.env.outputs.target }}

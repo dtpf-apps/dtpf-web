@@ -39,6 +39,7 @@ pnpm install
 | `pnpm dev`             | Start Vite dev server on port 3000                                                         |
 | `pnpm build`           | Production build (`tsc` + `vite build` + the post-build pipeline in `scripts/postbuild/`)  |
 | `pnpm postbuild:check` | Verify `dist/` after a build: per-route head tags, OG images, sitemap (fails when missing) |
+| `pnpm accessibility`   | After a build, WCAG 2.2 AA of every page in Chromium: see [Accessibility](#accessibility)  |
 | `pnpm preview`         | Preview production build locally                                                           |
 | `pnpm format`          | Format `src`, `test`, `scripts` and `vite.config.ts` with Prettier                         |
 | `pnpm format:check`    | Same files, check only                                                                     |
@@ -66,6 +67,7 @@ scripts/postbuild/                   # Post-build pipeline (plain Node ESM, run 
 │                                    #   route in headless Chromium, writes dist/<route>/index.html with the head
 │                                    #   tags pre-rendered, dist/og/<lang>/<key>.png cards, dist/sitemap.xml and
 │                                    #   the two CV PDFs; check.mjs verifies dist/ afterwards
+scripts/accessibility/               # `pnpm accessibility`: both .ts files are the same in every app
 src/
 ├── api/utils/config.ts              # apiUrl(): same-origin /api/v1 (Vite proxies /api to port 3998 in dev)
 ├── assets/fonts/                    # Self-hosted Inter, Space Grotesk, JetBrains Mono (static latin woff2 + OFL)
@@ -114,7 +116,7 @@ src/
 ├── service-worker.ts                # Workbox service worker (injectManifest)
 ├── serviceWorkerRegistration.ts     # SW registration
 ├── main.tsx                         # Entry point (registers SW)
-└── App.tsx                          # ErrorBoundary > ThemeProvider > RouterProvider + Toaster
+└── App.tsx                          # ErrorBoundary > ThemeProvider > RouterProvider
 ```
 
 ## Routes
@@ -158,9 +160,13 @@ pnpm test
 pnpm test:coverage
 ```
 
+### Accessibility
+
+`pnpm accessibility` opens the built site in Chromium and holds every page to WCAG 2.2 AA, in both languages, at 390 and 1180 px and in both themes, plus what opens on top of a page (the phone's menu, an enlarged screenshot, a message that could not be sent). It measures what a browser can: names, roles and contrast (axe), text over pictures, every control reached with Tab and showing where the keyboard is, a 320 px window, and the reader's own text spacing. It plants one fault of each kind first (`accessibility-faults.ts`), and things that only look like one, so a check that sees nothing, or sees faults everywhere, cannot pass. Nothing leaves the machine: the API is answered by the script. Whether a name means what its control does is still read by a person.
+
 ## Deploy
 
-Gitea Actions CI/CD on the self-hosted Gitea (`.gitea/workflows/deploy.yml`). A push runs `format:check`, `lint`, `typecheck` and the tests with coverage thresholds, installs the Playwright Chromium headless shell (cached per version, never `--with-deps`), builds (staging builds get `VITE_APP_SUFFIX=DEV`; the build includes the pre-render and OG-card pipeline), runs `pnpm postbuild:check` on the result, and rsyncs `dist/` to the app server. The deploy target (`user@host`) and the failure-notification room are repository Actions variables (`APP_SERVER`, `CI_MATRIX_ROOM`), never source. GitHub receives a read-only push mirror of this repository.
+Gitea Actions CI/CD on the self-hosted Gitea (`.gitea/workflows/deploy.yml`). A push runs `format:check`, `lint`, `typecheck` and the tests with coverage thresholds, installs the Playwright Chromium headless shell (cached per version, never `--with-deps`), builds (staging builds get `VITE_APP_SUFFIX=DEV`; the build includes the pre-render and OG-card pipeline), runs `pnpm postbuild:check` and `pnpm accessibility` on the result, and rsyncs `dist/` to the app server. The deploy target (`user@host`) and the failure-notification room are repository Actions variables (`APP_SERVER`, `CI_MATRIX_ROOM`), never source. GitHub receives a read-only push mirror of this repository.
 
 ```bash
 git push gitea main    # production (dtpf.es)

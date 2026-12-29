@@ -26,6 +26,7 @@ export default function Header() {
 
   // The button names the language the URL is NOT in; i18next only follows the URL.
   const urlLang = langFromPath(pathname);
+  const otherLang = urlLang === 'es' ? 'EN' : 'ES';
   function toggleLang() {
     const next = urlLang === 'es' ? 'en' : 'es';
     void i18n.changeLanguage(next);
@@ -95,10 +96,10 @@ export default function Header() {
           <div className="hidden items-center gap-2.5 md:flex">
             <button
               onClick={toggleLang}
-              aria-label={t('lang_toggle')}
+              aria-label={`${otherLang} · ${t('lang_toggle')}`}
               className="rounded-lg border border-border px-2.5 py-1.5 font-mono text-xs font-semibold tracking-wider text-text-muted transition-colors hover:border-border-hover hover:text-text-secondary"
             >
-              {urlLang === 'es' ? 'EN' : 'ES'}
+              {otherLang}
             </button>
             <button
               onClick={onToggleTheme}
@@ -178,10 +179,10 @@ export default function Header() {
               <div className="mt-10 flex gap-3 border-t border-border pt-6">
                 <button
                   onClick={toggleLang}
-                  aria-label={t('lang_toggle')}
+                  aria-label={`${otherLang} · ${t('lang_toggle')}`}
                   className="rounded-lg border border-border px-3 py-2 font-mono text-xs font-semibold text-text-muted"
                 >
-                  {urlLang === 'es' ? 'EN' : 'ES'}
+                  {otherLang}
                 </button>
                 <button
                   onClick={onToggleTheme}

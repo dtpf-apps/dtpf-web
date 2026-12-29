@@ -54,6 +54,8 @@ describe('Header', () => {
       .getAllByRole('button')
       .find((b) => b.textContent === 'EN' || b.textContent === 'ES');
     expect(langBtn).toBeDefined();
+    // Who presses it by voice says what is written on it, so its name carries those two letters.
+    expect(langBtn).toHaveAccessibleName(`${langBtn!.textContent} · Change language`);
 
     const initialText = langBtn!.textContent;
     await user.click(langBtn!);

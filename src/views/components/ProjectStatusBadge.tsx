@@ -5,7 +5,7 @@ import type { ProjectStatus } from 'config/projects';
 // is in private beta, was delivered for a client, or has no public URL at all.
 const BADGES: Record<ProjectStatus, { key: string; className: string }> = {
   production: { key: 'projects_badge_production', className: 'border-success/20 bg-success/10 text-success' },
-  beta: { key: 'projects_badge_beta', className: 'border-warm/20 bg-warm/10 text-warm' },
+  beta: { key: 'projects_badge_beta', className: 'border-warm/20 bg-warm/10 text-warm-text' },
   client: { key: 'projects_badge_client', className: 'border-accent/20 bg-accent-subtle text-accent' },
   private: { key: 'projects_badge_private', className: 'border-border bg-bg-tertiary text-text-muted' },
 };

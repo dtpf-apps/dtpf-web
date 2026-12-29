@@ -38,7 +38,7 @@ export default function Projects() {
             <div className="absolute bottom-0 left-0 top-0 w-[3px] bg-accent opacity-0 transition-opacity group-hover:opacity-100" />
 
             <div>
-              <div className="mb-2 flex items-center gap-3">
+              <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1.5">
                 <span className="font-mono text-xs text-text-muted">{t(p.urlKey)}</span>
                 <ProjectStatusBadge status={p.status} />
               </div>

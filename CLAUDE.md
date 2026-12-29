@@ -13,7 +13,8 @@ Dark mode by default, light via `.light` class on `<html>`. i18n from the URL: `
 ```bash
 pnpm dev              # Vite dev server on localhost:3000
 pnpm build            # Production build: tsc + vite build + scripts/postbuild (pre-render, OG cards, sitemap, CV PDFs)
-pnpm postbuild:check  # Verify dist/ after a build: per-route head tags, OG files, PDFs, sitemap, shell references
+pnpm postbuild:check  # Verify dist/ after a build: head tags, OG files, PDFs, sitemap, shell
+pnpm accessibility    # After a build: WCAG 2.2 AA of every page, two widths, both themes
 pnpm preview          # Preview production build locally
 pnpm format           # Prettier: src, test, scripts, vite.config.ts
 pnpm format:check     # Same files, check only (CI)
@@ -24,7 +25,7 @@ pnpm test:watch       # Run tests in watch mode
 pnpm test:coverage    # Tests + v8 coverage with 95% thresholds (HTML in coverage/) — the CI test step
 ```
 
-CI (`.gitea/workflows/deploy.yml`) runs, in order: `format:check`, `lint`, `typecheck`, `test:coverage`, `build`, `postbuild:check`, then rsyncs `dist/`. Run the same before a push.
+CI (`.gitea/workflows/deploy.yml`) runs, in order: `format:check`, `lint`, `typecheck`, `test:coverage`, `build`, `postbuild:check`, `accessibility`, then rsyncs `dist/`. Run the same before a push.
 
 ### Testing
 
@@ -52,7 +53,7 @@ test/
 │   ├── noRawRouterLinks.test.ts      # no page/component imports Link/NavLink/Navigate from react-router directly
 │   └── navigation.test.tsx
 ├── styles/
-│   ├── contrast.test.ts              # accent/on-accent/text-secondary pairs at AA in both themes and in print
+│   ├── contrast.test.ts              # every text colour at AA on its backgrounds, both themes and print
 │   └── fonts.test.ts                 # a self-hosted @font-face per theme family, no font host, valid preloads, OFL present
 ├── postbuild/
 │   ├── routes.test.ts                # route list per language, dist file per route
@@ -87,7 +88,7 @@ test/
     ├── About.test.tsx                 # profile, experience entries with their stages, dates and measured figures, education, spoken languages, tools, CV button, trackEvent
     ├── Projects.test.tsx              # one card per project, badge per status, visit link only with liveUrl, trackEvent
     ├── ProjectDetail.test.tsx         # case study, metrics, status note, store link, private project without buttons, unknown slug = 404 page, SEO, trackEvent
-    ├── Contact.test.tsx               # limits, request body, success toast and reset, each API error code → its own copy, network/timeout, direct links
+    ├── Contact.test.tsx               # limits, request body, outcome written in the form, each API error code → its own copy, network/timeout, links
     ├── Cv.test.tsx                    # sections from site data, download link per language, trackEvent
     ├── pageSeo.test.tsx               # every page renders <Seo> with its own title and description
     ├── headingOutline.test.tsx        # every page opens with its only h1 and never skips a heading level
@@ -127,7 +128,7 @@ Single `PortfolioLayout` wrapping all routes: sticky Header + `AnimatePresence` 
 ### Styling
 
 - **Tailwind CSS v4** with `@theme` design tokens in `src/styles/portfolio.css`
-- **Ocean Teal palette**: accent `#2DD4BF`, warm `#FBBF24`, dark bg `#0B0F19`; light accent is teal 700 `#0F766E` (teal 600 read at 3.6:1 on the light background). Text on an accent-filled control is `text-on-accent` (dark in dark mode, white in light), never a hardcoded hex. `test/styles/contrast.test.ts` measures accent/on-accent/text-secondary pairs against the tokens at AA in both themes and in print, and fails on the first regression.
+- **Ocean Teal palette**: accent `#2DD4BF`, warm `#FBBF24`, dark bg `#0B0F19`; light accent is teal 700 `#0F766E`. Text on an accent-filled control is `text-on-accent` (dark in dark mode, white in light), words in the warm colour are `text-warm-text`, never a hardcoded hex. `test/styles/contrast.test.ts` measures every text token at AA on the backgrounds it is used on.
 - **Fonts**: Space Grotesk (headings), Inter (body), JetBrains Mono (code/labels) — self-hosted from `src/assets/fonts/` (`@font-face` in `portfolio.css`, static latin woff2 instances with their OFL text; `index.html` preloads the body and heading faces). Static instances on purpose: Chromium prints a variable font as a Type 3 font, which résumé parsers read worse than the CID TrueType a static one yields. `test/styles/fonts.test.ts` fails on any font host or missing file.
 - Light mode overrides via `.light` class on `<html>` (ThemeContext manages this)
 - Grain texture overlay via CSS SVG filter on `body::after`
@@ -253,7 +254,7 @@ src/
 ├── service-worker.ts            # Workbox service worker (injectManifest)
 ├── serviceWorkerRegistration.ts # SW registration
 ├── main.tsx                     # Entry point (removePrerendered, then createRoot; registers SW)
-└── App.tsx                      # ErrorBoundary > MotionConfig > ThemeProvider > RouterProvider + Toaster + StagingBadge; starts Umami
+└── App.tsx                      # ErrorBoundary > MotionConfig > ThemeProvider > RouterProvider + StagingBadge; starts Umami
 ```
 
 ## Code Style

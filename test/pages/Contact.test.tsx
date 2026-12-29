@@ -1,6 +1,5 @@
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { toast } from 'sonner';
 import { renderWithProviders } from '../helpers/renderWithProviders';
 import Contact from '../../src/views/pages/Contact';
 import { trackEvent } from '../../src/utils/analytics';
@@ -11,7 +10,6 @@ vi.mock('../../src/utils/analytics', () => ({
   initAnalytics: vi.fn(),
 }));
 
-vi.mock('sonner', () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 vi.mock('../../src/utils/errorTracking', () => ({ reportShownFailure: vi.fn() }));
 
 const GENERIC_ERROR = 'Error sending. Please try again.';
@@ -99,7 +97,10 @@ describe('Contact', () => {
 
       await fillAndSubmit(user);
 
-      await waitFor(() => expect(toast.success).toHaveBeenCalledWith("Message sent. I'll reply soon."));
+      await waitFor(() =>
+        expect(screen.getByRole('status')).toHaveTextContent("Message sent. I'll reply soon.")
+      );
+      expect(screen.getByRole('alert')).toBeEmptyDOMElement();
       expect(screen.getByLabelText(/^Message/)).toHaveValue('');
       expect(trackEvent).toHaveBeenCalledWith('contact:success');
     });
@@ -136,7 +137,7 @@ describe('Contact', () => {
 
       await fillAndSubmit(user);
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(expected));
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(expected));
       expect(trackEvent).toHaveBeenCalledWith('contact:error', { status: 400 });
     });
 
@@ -151,7 +152,7 @@ describe('Contact', () => {
 
       await fillAndSubmit(user);
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(GENERIC_ERROR));
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(GENERIC_ERROR));
     });
 
     it('falls back to the generic message when the error body is not JSON', async () => {
@@ -165,7 +166,7 @@ describe('Contact', () => {
 
       await fillAndSubmit(user);
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(GENERIC_ERROR));
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(GENERIC_ERROR));
     });
 
     it('says so when the network fails', async () => {
@@ -175,7 +176,7 @@ describe('Contact', () => {
 
       await fillAndSubmit(user);
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalledWith(GENERIC_ERROR));
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(GENERIC_ERROR));
       expect(trackEvent).toHaveBeenCalledWith('contact:error', { status: 'network' });
     });
 
@@ -194,9 +195,8 @@ describe('Contact', () => {
 
       await fillAndSubmit(user);
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
-      const [read] = vi.mocked(toast.error).mock.calls[0];
-      expect(reportShownFailure).toHaveBeenCalledExactlyOnceWith(read, {
+      await waitFor(() => expect(screen.getByRole('alert')).not.toBeEmptyDOMElement());
+      expect(reportShownFailure).toHaveBeenCalledExactlyOnceWith(screen.getByRole('alert').textContent, {
         method: 'POST',
         path: '/api/v1/contact-me',
         status,
@@ -210,8 +210,26 @@ describe('Contact', () => {
 
       await fillAndSubmit(user);
 
-      await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Request timed out. Please try again.'));
+      await waitFor(() =>
+        expect(screen.getByRole('alert')).toHaveTextContent('Request timed out. Please try again.')
+      );
       expect(trackEvent).toHaveBeenCalledWith('contact:error', { status: 'timeout' });
+    });
+
+    it('keeps the reason in the form until the message is sent again', async () => {
+      const user = userEvent.setup();
+      mockFetch.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+      renderWithProviders(<Contact />);
+      await fillAndSubmit(user);
+      await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(GENERIC_ERROR));
+
+      // It is described where it happened, and what was written is still there to be sent.
+      expect(screen.getByRole('alert').closest('form')).not.toBeNull();
+      expect(screen.getByLabelText(/^Message/)).toHaveValue('Hola, este es un mensaje de prueba.');
+
+      mockFetch.mockReturnValueOnce(new Promise(() => {}));
+      await user.click(screen.getByRole('button', { name: 'Send message' }));
+      expect(screen.getByRole('alert')).toBeEmptyDOMElement();
     });
   });
 

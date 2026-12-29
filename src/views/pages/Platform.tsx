@@ -153,7 +153,7 @@ export default function Platform() {
       </section>
 
       <section className="mx-auto max-w-[1100px] px-6 pb-24">
-        <div className="relative overflow-hidden rounded-2xl border border-border bg-bg-surface p-14 text-center">
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-bg-surface px-5 py-14 text-center sm:px-14">
           <div className="pointer-events-none absolute -right-[30%] -top-1/2 h-[400px] w-[400px] rounded-full bg-[radial-gradient(circle,var(--color-accent-glow),transparent_70%)]" />
           <h2 className="relative mb-3 font-heading text-[28px] font-bold tracking-tight">
             {t('platform_cta_heading')}

@@ -210,7 +210,7 @@ export const en = {
 
   // Theme & lang
   theme_toggle: 'Toggle theme',
-  lang_toggle: 'Toggle language',
+  lang_toggle: 'Change language',
 
   // Projects data — figures arrive as interpolation values from config/facts.ts
   project_dcompany_name: 'dcompany',

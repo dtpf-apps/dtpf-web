@@ -56,7 +56,10 @@ export default function ProjectDetail() {
           <ArrowLeft size={14} aria-hidden="true" /> {t('projects_back')}
         </Link>
 
-        <h1 className="mb-3 font-heading text-5xl font-bold tracking-[-2px]">{t(project.nameKey)}</h1>
+        {/* A name can be one word with nowhere to break («petitairam.com»), and the narrowest window is 320 px. */}
+        <h1 className="mb-3 font-heading text-[min(3rem,12vw)] font-bold leading-none tracking-[-2px]">
+          {t(project.nameKey)}
+        </h1>
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <ProjectStatusBadge status={project.status} />
           {project.statusNoteKey && (

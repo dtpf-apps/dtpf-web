@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { LocalizedLink as Link } from 'router/LocalizedLink';
 import Seo from 'views/components/Seo';
-import { toast } from 'sonner';
 import { paths } from 'router/paths';
 import { Send } from 'lucide-react';
 import { apiUrl } from 'api/utils/config';
@@ -49,7 +48,7 @@ function errorMessage(t: TFunction, body: unknown): string {
 }
 
 const inputClass =
-  'w-full rounded-lg border border-border bg-bg-tertiary px-3.5 py-2.5 text-sm text-text-primary outline-none transition-colors placeholder:text-text-muted focus:border-accent focus:ring-[3px] focus:ring-accent-glow';
+  'w-full rounded-lg border border-border-field bg-bg-tertiary px-3.5 py-2.5 text-sm text-text-primary outline-none transition-colors placeholder:text-text-muted focus:border-accent focus:ring-[3px] focus:ring-accent-glow';
 
 function Field({
   id,
@@ -110,9 +109,14 @@ function ContactLink({
   );
 }
 
+const OUTCOME = 'mt-4 rounded-[10px] border px-4 py-3 text-sm leading-relaxed text-text-primary';
+
 export default function Contact() {
   const { t } = useTranslation();
   const [loading, setLoading] = useState(false);
+  // Written in the form and not in a toast: it may say how long to wait or what to change, and
+  // whoever reads slowly, or with a screen magnifier, needs it to still be there.
+  const [outcome, setOutcome] = useState<{ sent: boolean; text: string } | null>(null);
   // When the form appeared, for the API's time trap (a submit under 3 s is a bot). Set after
   // mount rather than during render, which must not read the clock.
   const formShownAt = useRef(0);
@@ -126,11 +130,12 @@ export default function Contact() {
     const data = new FormData(form);
 
     const fail = (text: string, status: number) => {
-      toast.error(text);
+      setOutcome({ sent: false, text });
       reportShownFailure(text, { method: 'POST', path: apiUrl('/contact-me'), status });
     };
 
     trackEvent('contact:submit');
+    setOutcome(null);
     setLoading(true);
 
     const controller = new AbortController();
@@ -155,7 +160,7 @@ export default function Contact() {
         trackEvent('contact:error', { status: res.status });
         return;
       }
-      toast.success(t('contact_success'));
+      setOutcome({ sent: true, text: t('contact_success') });
       trackEvent('contact:success');
       form.reset();
       formShownAt.current = Date.now();
@@ -233,7 +238,7 @@ export default function Contact() {
               {t('contact_privacy')}{' '}
               <Link
                 to={paths.privacyPolicy}
-                className="text-accent underline-offset-2 hover:underline"
+                className="text-accent underline underline-offset-2"
                 onClick={(e) => e.stopPropagation()}
               >
                 {t('contact_privacy_link')}
@@ -249,6 +254,15 @@ export default function Contact() {
             <Send size={15} aria-hidden="true" />
             {loading ? t('contact_sending') : t('contact_submit')}
           </button>
+          {/* A screen reader announces what appears inside a region that was already there. */}
+          <div role="status">
+            {outcome?.sent && <p className={`${OUTCOME} border-success/40 bg-success/10`}>{outcome.text}</p>}
+          </div>
+          <div role="alert">
+            {outcome && !outcome.sent && (
+              <p className={`${OUTCOME} border-warm/40 bg-warm/10`}>{outcome.text}</p>
+            )}
+          </div>
         </form>
 
         <div className="relative my-8 text-center font-mono text-xs tracking-wider text-text-muted">
