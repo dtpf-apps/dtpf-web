@@ -24,10 +24,87 @@
       crossorigin
     />
     <link rel="manifest" href="/manifest.json" />
+    <style>
+      /* What is read when our code did not arrive, or broke before drawing: nothing here may need it.
+         `!important`, because a style of the site that turns every animation off would hide it for ever; one
+         that does it with `!important` inside an `@layer` still would. */
+      .not-started {
+        visibility: hidden;
+        max-width: 34rem;
+        margin: 0 auto;
+        padding: 20vh 1.5rem 0;
+        font-family: system-ui, sans-serif;
+        line-height: 1.5;
+        animation: not-started 0s 10s forwards !important;
+      }
+      .not-started h1 {
+        margin: 0 0 0.5rem;
+        font-size: 1.375rem;
+        font-weight: 600;
+      }
+      .not-started div {
+        margin: 1.5rem 0 0;
+      }
+      .not-started a {
+        display: inline-block;
+        box-sizing: border-box;
+        min-height: 44px;
+        padding: 0.625rem 0;
+        color: inherit;
+        font-weight: 600;
+        text-decoration: underline;
+      }
+      @keyframes not-started {
+        to {
+          visibility: visible;
+        }
+      }
+      /* No picture: asking for it is how the server learns that somebody is reading this. It is left for
+         later far from the screen and brought near with the message. As the background of a keyframe it
+         would be asked for at once: Safari fetches those when the animation is made, not when it runs. */
+      .not-started img {
+        position: absolute;
+        top: -20000px;
+        width: 1px;
+        height: 1px;
+        animation: not-started-told 0s 10s forwards !important;
+      }
+      @keyframes not-started-told {
+        to {
+          top: 0;
+        }
+      }
+    </style>
   </head>
   <body>
     <noscript>Esta web necesita JavaScript · This site needs JavaScript</noscript>
-    <div id="root"></div>
+    <!-- React replaces what is inside the moment it draws. -->
+    <div id="root">
+      <!-- `data-nosnippet`, which search engines read on a `div` and not on a `main`: this is in every page. -->
+      <div class="not-started" role="alert" lang="es" data-nosnippet>
+        <main>
+          <h1>La página no ha terminado de cargar</h1>
+          <p>Comprueba tu conexión. Si usas un bloqueador de anuncios, permite en él esta página.</p>
+          <a href="">Volver a cargar</a>
+          <div lang="en">
+            <p>
+              The page has not finished loading. Check your connection. If you use an ad blocker, allow this
+              page in it.
+            </p>
+            <a href="">Load it again</a>
+          </div>
+        </main>
+        <!-- Nothing to see. While the code is on its way Safari draws nothing until something takes up room,
+             and hidden words do not count. -->
+        <svg aria-hidden="true" width="40" height="40"></svg>
+        <img
+          loading="lazy"
+          alt=""
+          vite-ignore
+          src="/api/v1/client-errors/not-started?version=%VITE_APP_VERSION%"
+        />
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

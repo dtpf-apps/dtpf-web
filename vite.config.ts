@@ -7,6 +7,8 @@ import path from 'path';
 
 const pkg = JSON.parse(readFileSync('./package.json', 'utf-8'));
 const appVersion = pkg.version as string;
+// For `index.html`, where `%VITE_…%` is all that Vite fills in.
+process.env.VITE_APP_VERSION = appVersion;
 const buildTime = Date.now().toString();
 
 function versionFilePlugin(): Plugin {

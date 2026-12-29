@@ -35,6 +35,7 @@ test/
 ├── setup.ts                          # IntersectionObserver + matchMedia mocks; switches i18n to `en` for the jsdom renders
 ├── helpers/renderWithProviders.tsx    # MemoryRouter + ThemeProvider + i18n wrapper
 ├── App.test.tsx                      # Umami starts on every visit, no consent gate
+├── notStarted.test.ts                # index.html's message when no script arrives
 ├── api/config.test.ts                # apiUrl(): same-origin /api/v1 prefix
 ├── config/
 │   ├── facts.test.ts                 # facts.json consistency, 120-day staleness (CI only), platform figures, formatting helpers, MCP count, SaaS years stop at the job's last day, every `{{placeholder}}` of the experience copy has a value
@@ -61,10 +62,9 @@ test/
 │   └── pdf.test.ts                   # CV routes, file names, size floor, page count and the two-page ceiling
 ├── utils/
 │   ├── analytics.test.ts             # Umami analytics init/tracking
-│   ├── errorTracking.test.ts         # listeners, dedup, 2 s batching, flush on pagehide, exact request
+│   ├── errorTracking.test.ts         # listeners, dedup, batching, flush, request
 │   ├── focusTrap.test.tsx            # Tab/Shift+Tab wrap, inner moves left to the browser, focus on the container itself
 │   ├── i18n.test.ts                  # key parity, accents, placeholders, <html lang> sync
-│   ├── isStaging.test.ts
 │   ├── lazyWithRetry.test.tsx        # one reload per stale chunk (three browser wordings), then the error boundary; the marker survives a chunk that loads and expires by age; no reload without sessionStorage
 │   ├── motionSupport.test.ts         # animations skipped only where KeyframeEffect is missing
 │   ├── removePrerendered.test.ts     # build-time head tags removed before React renders
@@ -148,7 +148,7 @@ Single `PortfolioLayout` wrapping all routes: sticky Header + `AnimatePresence` 
 A crawler or link-preview bot that does not run JavaScript sees none of that, so `pnpm build` runs `scripts/postbuild/index.mjs` after `vite build` (plain Node ESM; `playwright` pinned to an exact version in `package.json` — the CI runner caches that Chromium headless shell under `PLAYWRIGHT_BROWSERS_PATH`, and `deploy.yml` installs it with `--only-shell`, never `--with-deps`):
 
 1. `serve.mjs` serves `dist/` on 127.0.0.1; `prerender.mjs` opens each of the 30 routes (`routes.mjs`: every page × both languages, project slugs read from `config/projects.ts`) in headless Chromium with third-party requests refused and copies only the SEO tags (plus the JSON-LD script) out of the live DOM.
-2. `template.mjs` injects them, marked `data-prerender`, into the untouched `dist/index.html` template with the right `<html lang>`, and `index.mjs` writes `dist/<route>/index.html` (the home is `dist/index.html` itself). `#root` stays empty — head-only pre-rendering, not SSR; `utils/removePrerendered.ts` strips the marked tags before `createRoot`, so React never duplicates them.
+2. `template.mjs` injects them, marked `data-prerender`, into the untouched `dist/index.html` template with the right `<html lang>`, and `index.mjs` writes `dist/<route>/index.html` (the home is `dist/index.html` itself). `#root` holds only what is read when our code never arrives (no SSR); `utils/removePrerendered.ts` strips the marked tags before `createRoot`, so React never duplicates them.
 3. `og.mjs` renders a 1200×630 card per route (brand, page title, description, the first desktop screenshot for a project page; fonts embedded from `src/assets/fonts/`) to `dist/og/<lang>/<key>.png`.
 4. `pdf.mjs` prints `/cv` and `/en/cv` in the light theme to `dist/cv/david-pizarro-frick-{es,en}.pdf` (A4, 12 mm margins, scaled by `PDF_SCALE` so the résumé fits `PDF_MAX_PAGES`). The CV page uses plain elements (no Framer Motion) and `print:` utilities plus the `@media print` block in `portfolio.css`, so the print is the page.
 5. `sitemap.mjs` writes `dist/sitemap.xml` (every route with its alternates; `/privacy-policy` Spanish only); `public/robots.txt` points at it.
@@ -178,7 +178,7 @@ The contact form includes:
 ### Analytics & Error Tracking
 
 - `src/utils/analytics.ts` — Umami (analytics.dtpf.es) with separate website IDs for dtpf.es and dev.dtpf.es, injected on every visit from `App`. **No consent banner**: Umami sets no cookies and keeps no identifier in the browser, the IP is never stored (hashed with the user agent and a rotating salt), so the site declares it instead of asking — a footer line ("cookieless analytics with Umami · privacy policy") and the "Analítica web" section of `/privacy-policy`. Any change that makes the analytics identify people brings the consent question back. **The tracker records page views and web vitals itself** (auto-track on, `data-performance`): the app only calls `trackEvent`, and events fired before the script loads wait in a capped queue. Never send a custom event on every page load — Umami counts a visit with any custom event as engaged, and the bounce rate reads 0%. `data-performance` does nothing with `data-auto-track="false"`.
-- `src/utils/errorTracking.ts` — `window` error/unhandledrejection listeners, 2 s batches to `POST /api/v1/client-errors`, flush on `pagehide` (not `beforeunload`, which keeps a page out of the back/forward cache). `startReporting.ts` turns it on before any other file runs. **Every failure the site tells a visitor goes through `reportShownFailure` too** (today, the contact form). A page that throws while rendering is caught by the router (`RouteErrorFallback`, the layout route's `errorElement`), the rest by `src/ErrorBoundary.tsx`.
+- `src/utils/errorTracking.ts` — `window` error/unhandledrejection listeners, 2 s batches to `POST /api/v1/client-errors`, flush on `pagehide`. `startReporting.ts` turns it on before any other file runs. **Every failure the site tells a visitor goes through `reportShownFailure` too** (today, the contact form). A page that throws while rendering is caught by the router (`RouteErrorFallback`, the layout route's `errorElement`), the rest by `src/ErrorBoundary.tsx`.
 - `views/components/StagingBadge.tsx` — fixed "Staging" pill when the hostname starts with `dev.`/`dev-` (`utils/isStaging.ts`).
 
 ### Animations
